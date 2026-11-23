@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Cartas — UNJBG</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0A3C8B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartas UNJBG">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper-dim:#EAF3FD;
+    --ink:#0A3C8B;
+    --ink-soft:#1360B9;
+    --stamp-orange:#238DF0;
+    --stamp-teal:#238DF0;
+    --stamp-error:#D64545;
+    --celeste:#92C6F9;
+    --line:#D7E6FA;
+    --card:#FFFFFF;
+    --cat-municipalidad:#0A3C8B;
+    --cat-supervision:#0E8F82;
+    --cat-otros:#B8860B;
+    --cat-emitida:#7C3AED;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    background:var(--ink);
+    color:var(--paper);
+    padding:14px 16px 0 16px;
+  }
+  .titlebar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .titlebar h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:18px; margin:0; letter-spacing:.2px;
+  }
+  .titlebar .sub{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px; color:#B9C2CE; opacity:.85;
+  }
+  .tabs{
+    display:flex; gap:4px; overflow-x:auto;
+  }
+  .tab{
+    flex:0 0 auto;
+    padding:10px 14px 12px 14px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px; font-weight:600;
+    color:#B9C2CE;
+    border-bottom:3px solid transparent;
+    cursor:pointer; white-space:nowrap;
+  }
+  .tab.active{
+    color:#fff;
+    border-bottom:3px solid var(--stamp-orange);
+  }
+  .searchwrap{
+    position:sticky; top:66px; z-index:19;
+    background:var(--paper);
+    padding:12px 16px 8px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  #buscador{
+    width:100%; padding:13px 14px;
+    font-size:16px; font-family:'Inter',sans-serif;
+    border:2px solid var(--ink); border-radius:10px;
+    background:var(--card);
+  }
+  #buscador:focus{ outline:2px solid var(--stamp-teal); }
+  .chips{
+    display:flex; gap:8px; margin-top:10px; overflow-x:auto;
+  }
+  .chip{
+    flex:0 0 auto;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px; font-weight:600;
+    padding:6px 12px; border-radius:20px;
+    border:1.5px solid var(--ink-soft);
+    color:var(--ink-soft);
+    cursor:pointer; background:transparent;
+  }
+  .chip.on{
+    background:var(--ink); color:var(--paper); border-color:var(--ink);
+  }
+  main{ padding:14px 16px 60px 16px; max-width:820px; margin:0 auto; }
+  .count{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; color:var(--ink-soft); margin:4px 2px 14px 2px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:12px;
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{
+    transform:scale(1.015);
+    background:var(--paper-dim);
+    box-shadow:0 6px 18px rgba(10,60,139,.12);
+    z-index:2;
+  }
+  .card-top{
+    display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap;
+  }
+  .numero{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600; font-size:13.5px;
+    background:var(--ink); color:var(--paper);
+    padding:3px 9px; border-radius:6px;
+  }
+  .fecha{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; color:var(--ink-soft);
+  }
+  .asunto{ font-size:14.5px; line-height:1.4; margin:4px 0 8px 0; }
+  .stamp{
+    position:absolute; top:10px; right:12px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:9.5px; font-weight:700; letter-spacing:.5px;
+    text-transform:uppercase;
+    padding:4px 8px; border-radius:5px;
+    transform:rotate(4deg);
+    border:1.5px solid currentColor;
+    background:var(--paper);
+    opacity:.9;
+  }
+  .stamp.municipalidad{ color:var(--cat-municipalidad); border-color:var(--cat-municipalidad); }
+  .stamp.supervision{ color:var(--cat-supervision); border-color:var(--cat-supervision); }
+  .stamp.otros{ color:var(--cat-otros); border-color:var(--cat-otros); }
+  .stamp.emitida{ color:var(--cat-emitida); border-color:var(--cat-emitida); }
+
+  /* ---- Badges de estado (aprobado/rechazado/observado/pendiente) ---- */
+  .badge-estado{
+    display:inline-block; padding:2px 8px; border-radius:12px;
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700;
+    vertical-align:middle;
+  }
+  .badge-estado.aprobado{ background:#DCF5E8; color:#0E8F5B; }
+  .badge-estado.rechazado{ background:#FBE1E1; color:var(--stamp-error); }
+  .badge-estado.observado{ background:#FFF3D6; color:var(--cat-otros); }
+  .badge-estado.pendiente{ background:#EAF3FD; color:var(--ink-soft); }
+  .badge-estado.seguimiento{ background:#E3ECFB; color:var(--ink-soft); }
+  .nota-plazo{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--stamp-orange); margin-top:3px; }
+  .nota-responde{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin-top:2px; }
+
+  /* ---- Punto de color de estado (visual rápido, antes del N° de carta) ---- */
+  .punto-estado{
+    display:inline-block; width:15px; height:15px; border-radius:50%;
+    margin-right:2px; vertical-align:middle; border:2.5px solid var(--ink-soft);
+    background:var(--paper-dim); flex-shrink:0;
+  }
+  .punto-estado.aprobado{ background:#1FAE5D; border-color:#1FAE5D; }
+  .punto-estado.observado{ background:#E8B800; border-color:#E8B800; }
+  .punto-estado.rechazado{ background:var(--stamp-error); border-color:var(--stamp-error); }
+  .punto-estado.pendiente{ background:var(--paper-dim); border-color:var(--ink-soft); }
+  .punto-estado.seguimiento{ background:#5B8FE0; border-color:#5B8FE0; }
+
+  a.link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px; font-weight:600;
+    color:var(--stamp-teal); text-decoration:none;
+  }
+  a.link:active{ opacity:.6; }
+  .bloque{
+    border:1px solid var(--line); border-radius:12px;
+    margin-bottom:16px; overflow:hidden;
+  }
+  .bloque-header{
+    padding:10px 14px; font-family:'Space Grotesk',sans-serif;
+    font-weight:700; font-size:14px; color:#fff;
+  }
+  .bloque-subtitulo{
+    font-family:'Inter',sans-serif; font-weight:500;
+    font-size:12px; margin-top:3px; opacity:.92;
+    text-transform:none; letter-spacing:0; line-height:1.35;
+  }
+  .bloque-fila{
+    display:grid; grid-template-columns:78px 1fr;
+    gap:10px; padding:8px 14px; font-size:13px;
+    border-top:1px solid var(--paper-dim);
+  }
+  .bloque-fila .label{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); }
+  .resultado-busqueda{
+    display:grid; grid-template-columns:78px 1fr;
+    gap:10px; padding:12px 14px; font-size:13px;
+    border:1px solid var(--line); border-radius:10px; margin-bottom:8px;
+    background:var(--card);
+    transition:transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+  }
+  .resultado-busqueda:hover{
+    transform:scale(1.015);
+    background:var(--paper-dim);
+    box-shadow:0 6px 18px rgba(10,60,139,.12);
+  }
+  .resultado-busqueda .label{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); }
+  .estado{ text-align:center; padding:60px 20px; color:var(--ink-soft); font-size:14px; }
+  .estado.error{ color:var(--stamp-error); }
+
+  .formulario{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .formulario label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin:14px 0 5px 0; }
+  .formulario label:first-child{ margin-top:0; }
+  .formulario input[type=text], .formulario input[type=date], .formulario input[type=password],
+  .formulario textarea, .formulario select{
+    width:100%; padding:11px 12px; font-size:15px; font-family:'Inter',sans-serif;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--paper);
+  }
+  .formulario textarea{ resize:vertical; min-height:70px; }
+  .segmentado{ display:flex; gap:8px; }
+  .segmentado button{
+    flex:1; padding:10px; border-radius:8px; border:1.5px solid var(--ink);
+    background:transparent; color:var(--ink); font-weight:600; font-size:13px; cursor:pointer;
+  }
+  .segmentado button.on{ background:var(--ink); color:var(--paper); }
+  .btn-guardar{
+    width:100%; margin-top:18px; padding:14px; border-radius:10px; border:none;
+    background:var(--stamp-orange); color:#fff; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .btn-guardar:disabled{ opacity:.5; }
+  .msg-form{ margin-top:12px; font-size:13px; text-align:center; }
+  .msg-form.ok{ color:var(--stamp-teal); }
+  .msg-form.err{ color:var(--stamp-error); }
+
+  .dropzone{
+    border:2.5px dashed var(--ink-soft); border-radius:12px;
+    padding:26px 16px; text-align:center; cursor:pointer;
+    background:var(--paper); margin-bottom:6px; transition:.15s;
+  }
+  .dropzone.arrastrando{ border-color:var(--stamp-orange); background:var(--paper-dim); }
+  .dropzone .icono{ font-size:26px; display:block; margin-bottom:6px; }
+  .dropzone .texto{ font-size:13px; color:var(--ink-soft); }
+  .gate{ text-align:center; padding:20px 4px; }
+  .gate p{ font-size:14px; color:var(--ink-soft); margin-bottom:16px; }
+  .gate input{ text-align:center; font-size:20px; letter-spacing:4px; }
+
+  .panel-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:8px; }
+  .btn-secundario{
+    padding:9px 14px; border-radius:8px; border:1.5px solid var(--ink); background:transparent;
+    color:var(--ink); font-weight:600; font-size:12.5px; cursor:pointer; font-family:'IBM Plex Mono',monospace;
+  }
+  .grid-wrap{ overflow:auto; max-height:65vh; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+  table.grid{ border-collapse:collapse; width:100%; min-width:900px; font-size:12.5px; }
+  table.grid th{
+    background:var(--ink); color:var(--paper); font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px; text-align:left; padding:8px 6px; white-space:nowrap; position:sticky; top:0; z-index:15;
+  }
+  /* Columnas fijas (N° y Asunto) SOLO en la tabla de Cartas — quedan visibles aunque
+     hagas scroll horizontal para ver plazo/estado/tipo/etc, como en Excel. */
+  .tabla-cartas th:nth-child(1), .tabla-cartas td:nth-child(1){
+    position:sticky; left:0; z-index:6; background:var(--card);
+  }
+  .tabla-cartas th:nth-child(1){ background:var(--ink); z-index:16; }
+  .tabla-cartas tr.nueva td:nth-child(1){ background:#EAF3FD; }
+  .tabla-cartas th:nth-child(2), .tabla-cartas td:nth-child(2){
+    position:sticky; left:70px; z-index:6; background:var(--card);
+  }
+  .tabla-cartas th:nth-child(2){ background:var(--ink); z-index:16; }
+  .tabla-cartas tr.nueva td:nth-child(2){ background:#EAF3FD; }
+  table.grid td{ border-bottom:1px solid var(--paper-dim); padding:3px; vertical-align:top; }
+  table.grid input{
+    width:100%; border:1px solid transparent; background:transparent; padding:9px 8px; font-size:13.5px;
+    font-family:'Inter',sans-serif; border-radius:5px;
+  }
+  table.grid input:focus{ border-color:var(--stamp-teal); background:var(--paper); outline:none; }
+  table.grid tr.nueva td{ background:#EAF3FD; }
+  td.col-guardar{ text-align:center; width:70px; white-space:nowrap; }
+  .btn-fila{
+    width:32px; height:32px; border-radius:7px; border:none; background:var(--ink); color:#fff;
+    cursor:pointer; font-size:14px; margin:0 2px;
+  }
+  .btn-fila.ok{ background:var(--stamp-teal); }
+  .btn-fila.err{ background:var(--stamp-error); }
+  .btn-fila.borrar{ background:transparent; color:var(--stamp-error); border:1.5px solid var(--stamp-error); }
+  .btn-secundario:disabled{ opacity:.4; cursor:default; }
+
+  #btnScroll{
+    position:fixed; bottom:22px; right:18px; z-index:30;
+    width:52px; height:52px; border-radius:50%; border:none;
+    background:var(--ink); color:var(--paper); font-size:20px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25); cursor:pointer; display:none;
+  }
+
+  .overlay-modal{
+    position:fixed; inset:0; background:rgba(10,60,139,.45);
+    z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal-panel{
+    background:var(--card); border-radius:14px; padding:20px;
+    max-width:1180px; width:100%; max-height:92vh; overflow-y:auto;
+    box-shadow:0 12px 40px rgba(0,0,0,.3);
+  }
+  .modal-body{ display:flex; gap:20px; align-items:flex-start; }
+  .modal-preview{ flex:0 0 54%; max-height:82vh; overflow-y:auto; border-radius:8px; }
+  .modal-preview img{ width:100%; border-radius:8px; border:1px solid var(--line); display:block; }
+  .modal-fields{ flex:1; min-width:0; max-height:82vh; overflow-y:auto; padding-right:6px; }
+  #buscadorRelacionados{
+    width:100%; padding:13px 14px; font-size:16px; font-family:'Inter',sans-serif;
+    border:2px solid var(--ink); border-radius:10px; background:var(--card);
+  }
+  #buscadorRelacionados:focus{ outline:2px solid var(--stamp-teal); }
+  @media (max-width: 760px){
+    .modal-body{ flex-direction:column; }
+    .modal-preview{ flex:none; width:100%; max-height:340px; }
+    .modal-fields{ max-height:none; overflow-y:visible; }
+  }
+  .modal-panel h3{ font-family:'Space Grotesk',sans-serif; font-size:16px; margin:0 0 4px 0; color:var(--ink); }
+  .modal-panel .archivo-nombre{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin-bottom:14px; word-break:break-all; }
+  .modal-panel label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); margin:12px 0 4px 0; }
+  .modal-panel input, .modal-panel select, .modal-panel textarea{
+    width:100%; padding:10px 11px; font-size:14.5px; font-family:'Inter',sans-serif;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--paper);
+  }
+  .modal-botones{ display:flex; gap:10px; margin-top:18px; }
+  .modal-botones button{ flex:1; padding:12px; border-radius:9px; font-weight:700; font-size:14px; cursor:pointer; border:none; }
+  .modal-botones .cancelar{ background:transparent; border:1.5px solid var(--ink-soft); color:var(--ink-soft); }
+  .modal-botones .confirmar{ background:var(--stamp-orange); color:#fff; }
+  .modal-aviso{ font-size:12px; color:var(--ink-soft); background:var(--paper-dim); padding:8px 10px; border-radius:8px; margin-top:4px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PANTALLA DE INICIO ===================== -->
+<div id="pantallaInicio">
+  <header style="padding-bottom:0;">
+    <div class="titlebar" style="margin-bottom:0;">
+      <h1>Cartas · UNJBG</h1>
+      <img src="logo.png" alt="" style="height:34px;width:auto;" onerror="this.style.display='none'">
+    </div>
+  </header>
+  <div style="max-width:900px;margin:0 auto;padding:40px 20px 60px 20px;">
+    <p style="text-align:center;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:13px;margin-bottom:28px;">Elige qué quieres gestionar</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+      <div class="card" style="text-align:center;padding:32px 20px;cursor:pointer;" onclick="irAModulo('cartas')">
+        <div style="font-size:38px;margin-bottom:10px;">✉️</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--ink);">Cartas</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Registro, seguimiento y consultas</div>
+      </div>
+      <div class="card" style="text-align:center;padding:32px 20px;cursor:pointer;" onclick="irAModulo('almacen')">
+        <div style="font-size:38px;margin-bottom:10px;">📦</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--ink);">Almacén</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Entradas y salidas</div>
+      </div>
+      <div class="card" style="text-align:center;padding:32px 20px;cursor:pointer;" onclick="irAModulo('requerimientos')">
+        <div style="font-size:38px;margin-bottom:10px;">📋</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:var(--ink);">Requerimientos</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Pendiente → Pedido → Entregado</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MÓDULO: CARTAS (ya existente) ===================== -->
+<div id="moduloCartas" style="display:none;">
+<header>
+  <div class="titlebar">
+    <button onclick="volverInicio()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;margin-right:10px;">←</button>
+    <h1 style="flex:1;">Registro de Cartas</h1>
+    <img src="logo.png" alt="" style="height:34px;width:auto;" onerror="this.style.display='none'">
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="recibidas">Recibidas</div>
+    <div class="tab" data-tab="emitidas">Emitidas</div>
+    <div class="tab" data-tab="consultas">Consultas</div>
+    <div class="tab" data-tab="editar">+ Agregar</div>
+  </div>
+</header>
+
+<div class="searchwrap">
+  <input id="buscador" type="text" placeholder="Buscar por N°, asunto, fecha, entidad..." autocomplete="off">
+  <div class="chips" id="chipsRecibidas">
+    <div class="chip" data-ent="UEI">Entidad UNJBG</div>
+    <div class="chip" data-ent="SUP">Supervisión</div>
+    <div class="chip" data-ent="OTROS">Otros</div>
+  </div>
+  <div class="chips" id="chipsEmitidas" style="display:none;">
+    <div class="chip" data-serie="MANT">Mantenimiento</div>
+    <div class="chip" data-serie="OBRA">Obra</div>
+  </div>
+</div>
+
+<main id="main">
+  <div class="estado" id="estadoCarga">Cargando datos desde Google Sheets...</div>
+</main>
+</div>
+
+<!-- ===================== MÓDULOS PRÓXIMAMENTE ===================== -->
+<div id="moduloAlmacen" style="display:none;">
+  <header><div class="titlebar">
+    <button onclick="volverInicio()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;margin-right:10px;">←</button>
+    <h1 style="flex:1;">Almacén</h1>
+    <img src="logo.png" alt="" style="height:34px;width:auto;" onerror="this.style.display='none'">
+  </div></header>
+  <div id="contenidoAlmacen" style="max-width:1300px;margin:0 auto;padding:16px;">
+    <div class="estado">Cargando...</div>
+  </div>
+</div>
+
+<div id="moduloRequerimientos" style="display:none;">
+  <header><div class="titlebar">
+    <button onclick="volverInicio()" style="background:rgba(255,255,255,.15);border:none;color:#fff;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:16px;margin-right:10px;">←</button>
+    <h1 style="flex:1;">Requerimientos</h1>
+    <img src="logo.png" alt="" style="height:34px;width:auto;" onerror="this.style.display='none'">
+  </div></header>
+  <div id="contenidoRequerimientos" style="max-width:1300px;margin:0 auto;padding:16px;">
+    <div class="estado">Cargando...</div>
+  </div>
+</div>
+
+<button id="btnScroll" onclick="toggleScroll()">↓</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// =====================================================================
+// PEGA AQUÍ LA URL DE TU APPS SCRIPT WEB APP (después de "Implementar")
+// =====================================================================
+// Pega aqui la URL que te da Apps Script al "Implementar -> Nueva implementacion"
+const API_URL = "PEGA_AQUI_LA_URL_DE_TU_APPS_SCRIPT";
+
+let DATA = { emitidas: [], recibidas: [] };
+let currentTab = "recibidas";
+let entidadFiltro = null;
+let serieFiltro = null;   // MANT | OBRA | null (todas)
+let tipoFormulario = "recibida";
+let panelDesbloqueado = false;
+let pinSesion = "";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let archivoSeleccionado = null;
+
+async function cargarDatos(intentoNumero) {
+  intentoNumero = intentoNumero || 1;
+  try {
+    const res = await fetch(API_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    render();
+  } catch (err) {
+    // A veces el primer intento falla por un bache pasajero del lado de Google
+    // (sobre todo justo después de publicar una nueva versión) — reintentamos
+    // una vez solo, con una pequeña espera, antes de mostrar el error al usuario.
+    if (intentoNumero < 2) {
+      await new Promise(r => setTimeout(r, 1500));
+      return cargarDatos(intentoNumero + 1);
+    }
+    document.getElementById("main").innerHTML =
+      `<div class="estado error">No se pudo cargar la información (2 intentos).<br>Revisa que la URL del API_URL en el código sea correcta y que el despliegue esté activo.<br><br><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">${err.message}</span><br><br>
+      <button onclick="cargarDatos()" style="margin-top:6px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;">🔄 Reintentar ahora</button></div>`;
+  }
+}
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    currentTab = t.dataset.tab;
+    document.getElementById("chipsRecibidas").style.display = currentTab === "recibidas" ? "flex" : "none";
+    document.getElementById("chipsEmitidas").style.display = (currentTab === "emitidas" || currentTab === "consultas") ? "flex" : "none";
+    document.querySelector(".searchwrap").style.display = currentTab === "editar" ? "none" : "block";
+    document.getElementById("main").style.maxWidth = currentTab === "editar" ? "1400px" : "820px";
+    render();
+    setTimeout(actualizarBotonScroll, 50);
+  });
+});
+
+document.querySelectorAll("#chipsRecibidas .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    const val = c.dataset.ent;
+    if (entidadFiltro === val) { entidadFiltro = null; c.classList.remove("on"); }
+    else {
+      document.querySelectorAll("#chipsRecibidas .chip").forEach(x => x.classList.remove("on"));
+      entidadFiltro = val; c.classList.add("on");
+    }
+    render();
+  });
+});
+
+document.querySelectorAll("#chipsEmitidas .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    const val = c.dataset.serie;
+    if (serieFiltro === val) { serieFiltro = null; c.classList.remove("on"); }
+    else {
+      document.querySelectorAll("#chipsEmitidas .chip").forEach(x => x.classList.remove("on"));
+      serieFiltro = val; c.classList.add("on");
+    }
+    render();
+  });
+});
+
+document.getElementById("buscador").addEventListener("input", render);
+
+function textoCoincide(campos, termino){
+  if(!termino) return true;
+  const t = termino.toUpperCase();
+  return campos.some(c => String(c||"").toUpperCase().includes(t));
+}
+
+function render(){
+  const termino = document.getElementById("buscador").value.trim();
+  const main = document.getElementById("main");
+
+  if(currentTab === "recibidas") return renderLista(DATA.recibidas, termino, main, "recibida");
+  if(currentTab === "emitidas") return renderLista(DATA.emitidas, termino, main, "emitida");
+  if(currentTab === "consultas") return renderConsultas(termino, main);
+  if(currentTab === "editar") return renderFormulario(main);
+}
+
+function renderLista(lista, termino, main, tipo){
+  let filtrada = lista.filter(item => {
+    const campos = [item.numero, item.fecha, item.asunto, item.entidad || "", item.codigoDe || ""];
+    const coincideTexto = textoCoincide(campos, termino);
+
+    let coincideEntidad = true;
+    if(tipo === "recibida" && entidadFiltro){
+      const cod = codigoEntidadDe(item);
+      coincideEntidad = (entidadFiltro === "OTROS") ? (cod === "OTRO") : (cod === entidadFiltro);
+    }
+
+    let coincideSerie = true;
+    if(tipo === "emitida" && serieFiltro) coincideSerie = (item.serie === serieFiltro);
+
+    return coincideTexto && coincideEntidad && coincideSerie;
+  });
+
+  // Orden por fecha REAL (no por cómo esté guardado en el Sheet) — así una carta
+  // reciente nunca se "pierde" entre cartas más viejas.
+  filtrada.sort((a, b) => fechaAValor(b.fecha) - fechaAValor(a.fecha));
+
+  let html = `<div class="count">${filtrada.length} carta${filtrada.length===1?"":"s"} encontrada${filtrada.length===1?"":"s"}</div>`;
+
+  if(filtrada.length === 0){
+    html += mensajeVacio(termino, entidadFiltro);
+  } else {
+    filtrada.forEach(item => {
+      const cod = codigoEntidadDe(item);
+      const stampClass = tipo === "emitida" ? "emitida" :
+        cod === "UEI" ? "municipalidad" : cod === "SUP" ? "supervision" : "otros";
+      const stampText = tipo === "emitida"
+        ? (item.serie === "OBRA" ? "OBRA" : "MANTENIM.")
+        : cod === "UEI" ? "ENTIDAD UNJBG" : cod === "SUP" ? "SUPERVISIÓN" : "OTRO";
+
+      html += `
+        <div class="card">
+          <span class="stamp ${stampClass}">${stampText}</span>
+          <div class="card-top">
+            ${puntoEstado(item, tipo)}
+            <span class="numero">N° ${item.numero}</span>
+            <span class="fecha">${item.fecha}</span>
+            ${badgeEstado(item, tipo)}
+          </div>
+          <div class="asunto">${escapeHtml(item.asunto)}</div>
+          ${tipo === "emitida" && item.entidad ? `<div style="font-size:12px;color:var(--ink-soft);margin-bottom:6px;">Para: ${escapeHtml(item.entidad)}</div>` : ""}
+          ${notaPlazo(item, tipo)}
+          ${notaTipo(item, tipo)}
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:6px;">
+            ${item.link ? `<a class="link" href="${item.link}" target="_blank" rel="noopener">📄 Ver PDF →</a>` : ""}
+            <button type="button" onclick="abrirReferenciasPorFila(${item.fila}, '${tipo}')" style="background:transparent;border:none;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;cursor:pointer;padding:0;">🔗 Buscar referencias</button>
+            ${botonHilo(item, tipo)}
+          </div>
+        </div>`;
+    });
+  }
+  main.innerHTML = html;
+}
+
+// ---- Cruce de Consultas (replica ejecutarCruceDeDatos, en JS) ----
+// La 1ra carta que menciona "CONSULTA N°X" (recorriendo Emitidas en orden)
+// queda FIJA como EMITIDA. Todo lo demás (más emitidas + recibidas) son
+// seguimientos, y esos sí se ordenan por fecha real (no como texto).
+// Hasta 10 caracteres entre CONSULTA y el numero, y solo numeros de 1 a 3 digitos:
+// asi un año (2026) o un codigo largo nunca se cuela como numero de consulta.
+const REGEX_CONSULTA = /CONSULTAS?[^\d]{0,10}((?:\d{1,3}(?!\d)[\s,yYeE°º]*)+)/i;
+
+function fechaAValor(fechaStr){
+  if(!fechaStr) return 0;
+  const partes = String(fechaStr).trim().split("/");
+  if(partes.length === 3){
+    const t = new Date(partes[2], partes[1] - 1, partes[0]).getTime();
+    return isNaN(t) ? 0 : t;
+  }
+  const t = new Date(fechaStr).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
+// Cada serie (mantenimiento / obra) numera sus consultas por su cuenta, asi que
+// los hilos se arman por separado. Las recibidas se enganchan donde el numero exista.
+function construirConsultas(serie){
+  const dict = {};
+
+  DATA.emitidas.filter(e => !serie || e.serie === serie).forEach(item => {
+    const m = String(item.asunto || "").match(REGEX_CONSULTA);
+    if(!m) return;
+    const conOrigen = { ...item, _tipo: "emitida" };
+    const nums = m[1].match(/\d+/g) || [];
+    nums.forEach(nStr => {
+      const n = parseInt(nStr, 10);
+      if(!dict[n]) dict[n] = { emitida: conOrigen, seguimientos: [] };
+      else dict[n].seguimientos.push(conOrigen);
+    });
+  });
+
+  DATA.recibidas.forEach(item => {
+    const m = String(item.asunto || "").match(REGEX_CONSULTA);
+    if(!m) return;
+    const conOrigen = { ...item, _tipo: "recibida" };
+    const nums = m[1].match(/\d+/g) || [];
+    nums.forEach(nStr => {
+      const n = parseInt(nStr, 10);
+      if(dict[n]) dict[n].seguimientos.push(conOrigen);
+    });
+  });
+
+  Object.values(dict).forEach(c => {
+    c.seguimientos.sort((a, b) => fechaAValor(a.fecha) - fechaAValor(b.fecha));
+  });
+
+  return dict;
+}
+
+function badgeEntidad(it){
+  const estilo = "position:static;transform:none;display:inline-block;margin-left:8px;";
+  if(it._tipo === "emitida"){
+    const txt = it.serie === "OBRA" ? "OBRA" : "MANTENIM.";
+    return `<span class="stamp emitida" style="${estilo}">${txt}</span>`;
+  }
+  const cod = codigoEntidadDe(it);
+  if(cod === "UEI") return `<span class="stamp municipalidad" style="${estilo}">ENTIDAD UNJBG</span>`;
+  if(cod === "SUP") return `<span class="stamp supervision" style="${estilo}">SUPERVISIÓN</span>`;
+  return `<span class="stamp otros" style="${estilo}">OTRO</span>`;
+}
+
+// ---- NUEVO: badges, punto de color y notas de estado/plazo ----
+
+// Reduce el texto libre de "entidad" a un código corto y comparable — así el cruce de
+// pendiente/respondida no confunde a la Municipalidad con Ananea solo porque comparten
+// por casualidad el mismo N° de carta (cada entidad numera sus cartas por su cuenta).
+// Reduce una carta a un codigo corto y comparable. Se mira PRIMERO la columna
+// "codigoDe" (UEI-DIGA-UNJBG, etc.), que es la fuente confiable; el nombre largo
+// de la entidad es solo el respaldo.
+function codigoEntidadDe(item){
+  const s = (typeof item === "object" && item)
+    ? String(item.codigoDe || item.entidad || "").toUpperCase()
+    : String(item || "").toUpperCase();
+  if(s.includes("UEI") || s.includes("DIGA")) return "UEI";
+  if(s.includes("SUPERVIS")) return "SUP";
+  if(s.includes("CVLG")) return "MANT";
+  if(s.includes("CT-UNJBG") || s.includes("CT/UNJBG")) return "OBRA";
+  return "OTRO";
+}
+
+// El campo "Responde a carta N°" a veces trae más que el número puro — por ejemplo, si la
+// IA (o alguien a mano) copia la cita completa de la Referencia tal cual aparece en la carta
+// ("0345-2026-GDTI-GM-MDCN-T" en vez de solo "345"). Esto saca solo la primera racha de
+// dígitos y le quita los ceros a la izquierda, para poder comparar números limpios contra
+// el campo "numero" (que sí se guarda siempre así de simple).
+function soloNumero(str){
+  const m = String(str || "").match(/\d+/);
+  if(!m) return "";
+  return String(parseInt(m[0], 10));
+}
+
+// Busca, del otro lado (emitidas<->recibidas), la carta que respondió a "item" — o null si
+// nadie lo ha hecho todavía. Se usa tanto para decidir el estado real como para saber SI
+// se respondió a tiempo o tarde.
+function buscarRespuesta(item, tipoForzado){
+  const tipo = item._tipo || tipoForzado;
+  if(!tipo || typeof DATA === "undefined") return null;
+  const numeroItem = soloNumero(item.numero);
+  if(!numeroItem) return null;
+  const codigoItem = codigoEntidadDe(item);
+  const contraparte = tipo === "recibida" ? DATA.emitidas : DATA.recibidas;
+  return (contraparte || []).find(c =>
+    soloNumero(c.respondeANumero) === numeroItem && codigoEntidadDe(c) === codigoItem
+  ) || null;
+}
+
+// Desde "item", encuentra el ORIGEN del hilo (camina hacia atrás por respondeANumero)
+// y arma la lista completa en orden, desde el primer mensaje hasta el más reciente.
+function encontrarOrigenHilo(item, tipo){
+  let actual = item, tipoActual = tipo, guard = 0;
+  while(actual.respondeANumero && guard++ < 30){
+    const numeroBuscado = soloNumero(actual.respondeANumero);
+    if(!numeroBuscado) break;
+    const codigoBuscado = codigoEntidadDe(actual);
+    const listaOrigen = tipoActual === "recibida" ? DATA.emitidas : DATA.recibidas;
+    const tipoOrigen = tipoActual === "recibida" ? "emitida" : "recibida";
+    const origen = (listaOrigen || []).find(o => soloNumero(o.numero) === numeroBuscado && codigoEntidadDe(o) === codigoBuscado);
+    if(!origen) break;
+    actual = origen; tipoActual = tipoOrigen;
+  }
+  return { item: actual, tipo: tipoActual };
+}
+
+function construirHiloCompleto(item, tipoForzado){
+  const tipo = item._tipo || tipoForzado;
+  if(!tipo || typeof DATA === "undefined") return [{ ...item, _tipo: tipo }];
+  const origen = encontrarOrigenHilo(item, tipo);
+  const hilo = [{ ...origen.item, _tipo: origen.tipo }];
+  const vistos = new Set([origen.tipo + "_" + soloNumero(origen.item.numero) + "_" + codigoEntidadDe(origen.item)]);
+  let actual = origen.item, tipoActual = origen.tipo, guard = 0;
+  while(guard++ < 30){
+    const siguiente = buscarRespuesta(actual, tipoActual);
+    if(!siguiente) break;
+    const tipoSiguiente = tipoActual === "recibida" ? "emitida" : "recibida";
+    const clave = tipoSiguiente + "_" + soloNumero(siguiente.numero) + "_" + codigoEntidadDe(siguiente);
+    if(vistos.has(clave)) break; // corta si algo se enlazó en círculo
+    vistos.add(clave);
+    hilo.push({ ...siguiente, _tipo: tipoSiguiente });
+    actual = siguiente; tipoActual = tipoSiguiente;
+  }
+  return hilo;
+}
+
+// Recorre el hilo de atrás para adelante buscando la primera decisión REAL (aprobado/
+// rechazado/observado). Si nadie decidió nada todavía pero SÍ hay más de un mensaje,
+// no es "pendiente" (nadie contestó) ni "aprobado" (nada se resolvió) — es "seguimiento":
+// se está conversando, pero sin conclusión todavía.
+function estadoTerminalHilo(hilo){
+  for(let i = hilo.length - 1; i >= 0; i--){
+    const e = (hilo[i].estado || "").trim().toLowerCase();
+    if(e === "aprobado" || e === "rechazado" || e === "observado") return e;
+  }
+  return hilo.length > 1 ? "seguimiento" : "pendiente";
+}
+
+// Calcula el estado REAL de una carta, recorriendo TODO el hilo de idas y vueltas
+// (no solo la primera respuesta) — así una carta pendiente solo se marca "aprobado"
+// cuando alguien, en algún punto del hilo, de verdad aprobó/rechazó/observó algo.
+// Si solo hubo reenvíos o seguimientos sin conclusión, queda en "seguimiento" (ni
+// verde ni la cuenta regresiva de pendiente, algo intermedio).
+function estadoEfectivo(item, tipoForzado){
+  const tipo = item._tipo || tipoForzado;
+  const eBase = (item.estado || "").trim().toLowerCase();
+  if(eBase !== "pendiente" || !tipo) return eBase;
+
+  const hilo = construirHiloCompleto(item, tipoForzado);
+  if(hilo.length <= 1) return eBase; // nadie respondió todavía, sigue pendiente de verdad
+  return estadoTerminalHilo(hilo);
+}
+
+function badgeEstado(it, tipoForzado){
+  const e = estadoEfectivo(it, tipoForzado);
+  if(!e || e === "no_aplica") return "";
+  const textos = { aprobado: "APROBADO", rechazado: "RECHAZADO", observado: "OBSERVADO", pendiente: "PENDIENTE", seguimiento: "EN SEGUIMIENTO" };
+  return `<span class="badge-estado ${e}">${textos[e] || e.toUpperCase()}</span>`;
+}
+
+// Botón "Ver seguimiento (N)" — SOLO aparece si de verdad hay más de una carta en la
+// conversación; si nadie respondió todavía, no se renderiza nada (para no saturar la
+// pantalla con un botón que no serviría de nada).
+function botonHilo(item, tipoForzado){
+  const tipo = item._tipo || tipoForzado;
+  const hilo = construirHiloCompleto(item, tipo);
+  if(hilo.length <= 1) return "";
+  return `<button type="button" onclick="abrirHiloPorFila(${item.fila}, '${tipo}')" style="background:transparent;border:none;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;cursor:pointer;padding:0;">🔄 Ver seguimiento (${hilo.length})</button>`;
+}
+
+function abrirHiloPorFila(fila, tipo){
+  const lista = tipo === "emitida" ? DATA.emitidas : DATA.recibidas;
+  const item = lista.find(i => i.fila === fila);
+  if(!item) return;
+  abrirHiloModal({ ...item, _tipo: tipo });
+}
+
+function abrirHiloModal(item){
+  const hilo = construirHiloCompleto(item, item._tipo);
+
+  const filas = hilo.map(it => `
+    <div class="bloque-fila" style="grid-template-columns:96px 1fr;">
+      <span class="label">${it._tipo === "emitida" ? "EMITIDA" : "RECIBIDA"}<br>N° ${escapeHtml(it.numero)}</span>
+      <span>${it.fecha ? escapeHtml(it.fecha) + " — " : ""}${escapeHtml(it.asunto || "")}
+        ${badgeEstado(it, it._tipo)}
+        ${it.link ? ` · <a class="link" href="${it.link}" target="_blank" rel="noopener">PDF →</a>` : ""}
+      </span>
+    </div>`).join("");
+
+  const overlay = document.createElement("div");
+  overlay.className = "overlay-modal";
+  overlay.onclick = (e) => { if(e.target === overlay) overlay.remove(); };
+  overlay.innerHTML = `
+    <div class="modal-panel" style="max-width:640px;">
+      <h3>🔄 Seguimiento completo</h3>
+      <div class="archivo-nombre">${hilo.length} cartas en esta conversación, de principio a fin</div>
+      ${filas}
+      <div class="modal-botones">
+        <button class="confirmar" onclick="this.closest('.overlay-modal').remove()">Cerrar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+}
+
+function puntoEstado(it, tipoForzado){
+  const e = estadoEfectivo(it, tipoForzado);
+  if(!e || e === "no_aplica") return "";
+  const titulos = { aprobado: "Aprobado / ya respondido", rechazado: "Rechazado", observado: "Observado", pendiente: "Pendiente de respuesta", seguimiento: "Hay respuestas, pero aún sin una decisión final" };
+  return `<span class="punto-estado ${e}" title="${titulos[e] || e}"></span>`;
+}
+
+function badgeEstadoHeader(estado){
+  const e = (estado || "pendiente").toLowerCase();
+  const textos = { aprobado: "✅ APROBADA", rechazado: "❌ RECHAZADA", observado: "⚠️ OBSERVADA", pendiente: "⏳ PENDIENTE", seguimiento: "🔄 EN SEGUIMIENTO" };
+  return `<span style="background:#fff;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:10px;margin-left:8px;">${textos[e] || textos.pendiente}</span>`;
+}
+
+// Consigue la fecha límite de una carta como objeto Date: prioriza la guardada (fechaLimite,
+// la más confiable — se puede corregir a mano si cae un feriado), y si una carta vieja no la
+// tiene, la calcula al vuelo desde fecha+plazoDias+plazoTipo como respaldo.
+function obtenerFechaLimiteObj(item){
+  let f = item.fechaLimite ? fechaDesdeDDMMYYYY(item.fechaLimite) : null;
+  if(!f && item.plazoDias && item.fecha){
+    f = calcularFechaLimite(fechaDesdeDDMMYYYY(item.fecha), item.plazoDias, item.plazoTipo);
+  }
+  return f;
+}
+
+function notaPlazo(item, tipoForzado){
+  if(!item.plazo && !item.plazoDias) return "";
+  let out = "";
+  if(item.plazo) out += `<div class="nota-plazo">⏳ Plazo: ${escapeHtml(item.plazo)}</div>`;
+  const estadoReal = estadoEfectivo(item, tipoForzado);
+
+  if(estadoReal === "pendiente"){
+    const cuenta = calcularDiasRestantes(item);
+    if(cuenta) out += `<div class="nota-plazo" style="${cuenta.vencido ? 'color:var(--stamp-error);font-weight:700;' : ''}">${cuenta.texto}</div>`;
+    return out;
+  }
+
+  // Ya se respondió — muestra si fue A TIEMPO (verde) o FUERA DE PLAZO (rojo), comparando
+  // la fecha de la respuesta contra la fecha límite de esta carta.
+  const respuesta = buscarRespuesta(item, tipoForzado);
+  if(respuesta && respuesta.fecha){
+    const fechaLimiteObj = obtenerFechaLimiteObj(item);
+    const fechaRespuestaObj = fechaDesdeDDMMYYYY(respuesta.fecha);
+    if(fechaLimiteObj && fechaRespuestaObj){
+      const aTiempo = fechaRespuestaObj.getTime() <= fechaLimiteObj.getTime();
+      out += aTiempo
+        ? `<div class="nota-plazo" style="color:#0E8F5B;font-weight:700;">✅ Respondido a tiempo (${escapeHtml(respuesta.fecha)})</div>`
+        : `<div class="nota-plazo" style="color:var(--stamp-error);font-weight:700;">🔴 Respondido fuera de plazo (fue el ${escapeHtml(respuesta.fecha)}, vencía el ${fechaADDMMYYYY(fechaLimiteObj)})</div>`;
+    }
+  }
+  return out;
+}
+
+// ---- Fechas: helpers compartidos por el modal y por el conteo regresivo ----
+function fechaDesdeDDMMYYYY(str){
+  const p = String(str||"").trim().split("/");
+  if(p.length !== 3) return null;
+  const f = new Date(p[2], p[1]-1, p[0]);
+  return isNaN(f.getTime()) ? null : f;
+}
+function fechaDesdeISO(str){
+  if(!str) return null;
+  const [a,m,d] = String(str).split("-");
+  const f = new Date(a, m-1, d);
+  return isNaN(f.getTime()) ? null : f;
+}
+function sumarDiasHabiles(fecha, dias){
+  const f = new Date(fecha);
+  let contados = 0;
+  while(contados < dias){
+    f.setDate(f.getDate()+1);
+    const d = f.getDay(); // 0=domingo, 6=sábado — feriados no se consideran todavía
+    if(d !== 0 && d !== 6) contados++;
+  }
+  return f;
+}
+function sumarDiasCalendario(fecha, dias){
+  const f = new Date(fecha);
+  f.setDate(f.getDate() + Number(dias));
+  return f;
+}
+function calcularFechaLimite(fechaBase, dias, tipo){
+  if(!fechaBase) return null;
+  const n = parseInt(dias, 10);
+  if(isNaN(n)) return null;
+  return (String(tipo||"").trim().toLowerCase() === "habiles")
+    ? sumarDiasHabiles(fechaBase, n)
+    : sumarDiasCalendario(fechaBase, n);
+}
+function fechaAISOString(d){
+  return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+}
+function fechaADDMMYYYY(d){
+  return ("0"+d.getDate()).slice(-2) + "/" + ("0"+(d.getMonth()+1)).slice(-2) + "/" + d.getFullYear();
+}
+
+// Cuenta regresiva en tiempo real. Prioriza la FECHA LÍMITE guardada (la más confiable,
+// y la que se puede corregir a mano si cae un feriado); si una carta vieja no la tiene
+// todavía, la calcula al vuelo desde fecha+plazoDias+plazoTipo (sin feriados) como respaldo.
+function calcularDiasRestantes(item){
+  let fechaLimite = item.fechaLimite ? fechaDesdeDDMMYYYY(item.fechaLimite) : null;
+
+  if(!fechaLimite){
+    if(!item.plazoDias || !item.fecha) return null;
+    const fechaCarta = fechaDesdeDDMMYYYY(item.fecha);
+    fechaLimite = calcularFechaLimite(fechaCarta, item.plazoDias, item.plazoTipo);
+    if(!fechaLimite) return null;
+  }
+
+  const hoy = new Date();
+  const hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  const limiteSinHora = new Date(fechaLimite.getFullYear(), fechaLimite.getMonth(), fechaLimite.getDate());
+  const restantes = Math.round((limiteSinHora - hoySinHora) / 86400000);
+  const textoFecha = fechaADDMMYYYY(limiteSinHora);
+
+  if(restantes < 0){
+    return { vencido: true, texto: `🔴 VENCIDO desde el ${textoFecha}` };
+  }
+  if(restantes === 0){
+    return { vencido: true, texto: `⏰ Vence HOY (${textoFecha})` };
+  }
+  return { vencido: false, texto: `🗓️ Quedan ${restantes} día${restantes===1?"":"s"} (vence ${textoFecha})` };
+}
+
+function notaTipo(item, tipoForzado){
+  const t = (item.tipoContenido || "").trim().toLowerCase();
+  const estadoReal = estadoEfectivo(item, tipoForzado);
+  let out = "";
+  if(t === "consulta_nueva" && estadoReal === "pendiente") out += `<div class="nota-plazo">🔔 Consulta esperando respuesta</div>`;
+  if(item.respondeANumero) out += `<div class="nota-responde">↩ Responde a N° ${escapeHtml(item.respondeANumero)}</div>`;
+  return out;
+}
+
+// Estado general del hilo completo de una Consulta: revisa desde el seguimiento
+// más reciente hacia atrás y usa el primer estado "decisivo" que encuentre
+// (aprobado/rechazado/observado). Si nadie lo resolvió aún, queda "pendiente".
+function estadoGeneralConsulta(c){
+  const todos = [c.emitida, ...c.seguimientos];
+  for(let i = todos.length - 1; i >= 0; i--){
+    const e = (todos[i].estado || "").trim().toLowerCase();
+    if(e === "aprobado" || e === "rechazado" || e === "observado") return e;
+  }
+  return todos.length > 1 ? "seguimiento" : "pendiente";
+}
+
+function filaBloque(label, it){
+  return `<div class="bloque-fila">
+    <span class="label">${label}</span>
+    <span>N° ${it.numero} — ${it.fecha} — ${escapeHtml(it.asunto)}${badgeEntidad(it)}${badgeEstado(it)}
+      ${it.link ? ` · <a class="link" href="${it.link}" target="_blank" rel="noopener">PDF →</a>` : ""}
+      · <button type="button" onclick="abrirReferenciasPorFila(${it.fila}, '${it._tipo}')" style="background:transparent;border:none;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;cursor:pointer;padding:0;">🔗 Buscar referencias</button>
+      ${notaPlazo(it)}${notaTipo(it)}
+    </span>
+  </div>`;
+}
+
+function renderConsultas(termino, main){
+  const dict = construirConsultas(serieFiltro);
+  window._dictConsultas = dict;
+  const claves = Object.keys(dict).map(Number).sort((a, b) => a - b);
+  const paleta = ["#0A3C8B","#238DF0","#0E8F82","#1360B9","#7C3AED","#238DF0"];
+  let html = "";
+  let visibles = 0;
+
+  claves.forEach((num, idx) => {
+    const c = dict[num];
+    const todos = [c.emitida, ...c.seguimientos];
+    const campos = todos.flatMap(i => [i.numero, i.fecha, i.asunto, i.entidad || ""]);
+    if(!textoCoincide(["CONSULTA " + num, ...campos], termino)) return;
+    visibles++;
+    const color = paleta[idx % paleta.length];
+    const estadoGeneral = estadoGeneralConsulta(c);
+
+    html += `<div class="bloque">
+      <div class="bloque-header" style="background:${color}">
+        CONSULTA N° ${String(num).padStart(2, "0")} ${badgeEstadoHeader(estadoGeneral)}
+        <div class="bloque-subtitulo">${escapeHtml(c.emitida.asunto)}</div>
+      </div>`;
+    html += filaBloque("EMITIDA", c.emitida);
+    c.seguimientos.forEach((it, i) => { html += filaBloque("SEGUIM. " + (i + 1), it); });
+    html += `</div>`;
+  });
+
+  main.innerHTML = `<div class="count">${visibles} consulta${visibles===1?"":"s"} encontrada${visibles===1?"":"s"}</div>` +
+    (visibles === 0 ? mensajeVacio(termino, null) : html);
+}
+
+let entidadFiltroRelacionados = null;
+
+function abrirRelacionadosManual(item){
+  const overlay = document.createElement("div");
+  overlay.className = "overlay-modal";
+  overlay.onclick = (e) => { if(e.target === overlay) overlay.remove(); };
+  entidadFiltroRelacionados = null;
+
+  const match = (item.link || "").match(/\/d\/([a-zA-Z0-9_-]+)/) || (item.link || "").match(/id=([a-zA-Z0-9_-]+)/);
+  const fileId = match ? match[1] : null;
+  const previewUrl = fileId ? `https://drive.google.com/file/d/${fileId}/preview` : null;
+
+  overlay.innerHTML = `
+    <div class="modal-panel" style="max-width:1180px;">
+      <h3>🔗 Documentos relacionados</h3>
+      <div class="archivo-nombre">N° ${item.numero} — ${escapeHtml(item.asunto)}</div>
+      <div class="modal-body">
+        <div class="modal-preview">
+          ${previewUrl
+            ? `<iframe src="${previewUrl}" style="width:100%;height:78vh;border:1px solid var(--line);border-radius:8px;" allow="autoplay"></iframe>`
+            : `<div class="modal-aviso">Esta carta no tiene PDF vinculado.</div>`}
+        </div>
+        <div class="modal-fields">
+          <label>Lee las Referencias en la carta (izquierda) y busca aquí cada número</label>
+          <input type="text" id="buscadorRelacionados" placeholder="Ej: 324" autocomplete="off">
+          <div class="chips" style="margin:10px 0;">
+            <div class="chip" data-ent-rel="UEI" onclick="toggleChipRelacionados('UEI', this)">Entidad UNJBG</div>
+            <div class="chip" data-ent-rel="SUP" onclick="toggleChipRelacionados('SUP', this)">Supervisión</div>
+            <div class="chip" data-ent-rel="EMITIDAS" onclick="toggleChipRelacionados('EMITIDAS', this)">Emitidas</div>
+          </div>
+          <div id="resultadosRelacionados" style="margin-top:8px;"></div>
+        </div>
+      </div>
+      <div class="modal-botones">
+        <button class="confirmar" onclick="this.closest('.overlay-modal').remove()">Cerrar</button>
+      </div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+
+  const input = document.getElementById("buscadorRelacionados");
+  input.addEventListener("input", () => renderResultadosRelacionados(input.value.trim()));
+  input.focus();
+  renderResultadosRelacionados("");
+}
+
+function toggleChipRelacionados(valor, el){
+  const overlay = el.closest(".overlay-modal");
+  if(entidadFiltroRelacionados === valor){
+    entidadFiltroRelacionados = null;
+    overlay.querySelectorAll("[data-ent-rel]").forEach(c => c.classList.remove("on"));
+  } else {
+    entidadFiltroRelacionados = valor;
+    overlay.querySelectorAll("[data-ent-rel]").forEach(c => c.classList.toggle("on", c.dataset.entRel === valor));
+  }
+  renderResultadosRelacionados(document.getElementById("buscadorRelacionados").value.trim());
+}
+
+function renderResultadosRelacionados(termino){
+  const cont = document.getElementById("resultadosRelacionados");
+  if(!cont) return;
+
+  if(!termino && !entidadFiltroRelacionados){
+    cont.innerHTML = `<div class="modal-aviso">Escribe un número, fecha o palabra — o elige un filtro — para buscar entre tus cartas.</div>`;
+    return;
+  }
+
+  const todas = [
+    ...DATA.emitidas.map(i => ({ ...i, _tipo: "emitida" })),
+    ...DATA.recibidas.map(i => ({ ...i, _tipo: "recibida" }))
+  ];
+  const t = termino.toUpperCase();
+
+  const encontradas = todas.filter(it => {
+    const coincideTexto = !t || [it.numero, it.fecha, it.asunto, it.entidad || ""].some(c => String(c).toUpperCase().includes(t));
+    let coincideEntidad = true;
+    if(entidadFiltroRelacionados === "EMITIDAS") coincideEntidad = it._tipo === "emitida";
+    else if(entidadFiltroRelacionados) coincideEntidad = codigoEntidadDe(it) === entidadFiltroRelacionados;
+    return coincideTexto && coincideEntidad;
+  }).slice(0, 30);
+
+  if(encontradas.length === 0){
+    cont.innerHTML = `<div class="modal-aviso">No se encontró ninguna carta — puede ser de otra entidad, o aún no está subida.</div>`;
+    return;
+  }
+
+  cont.innerHTML = encontradas.map(it => `
+    <div class="resultado-busqueda">
+      <span class="label">N° ${it.numero}<br><span style="font-weight:400;opacity:.75;">${escapeHtml(it.fecha || "")}</span></span>
+      <span>${escapeHtml(it.asunto)} ${badgeEntidad(it)}${badgeEstado(it)}
+        ${it.link ? ` · <a class="link" href="${it.link}" target="_blank" rel="noopener">PDF →</a>` : ""}
+      </span>
+    </div>`).join("");
+}
+
+function abrirReferenciasPorFila(fila, tipo){
+  const lista = tipo === "emitida" ? DATA.emitidas : DATA.recibidas;
+  const item = lista.find(i => i.fila === fila);
+  if(!item) return;
+  abrirRelacionadosManual({ ...item, _tipo: tipo });
+}
+
+function mensajeVacio(termino, entidadFiltro){
+  const totalCargado = DATA.recibidas.length + DATA.emitidas.length;
+
+  if(totalCargado === 0){
+    return `<div class="estado error">No se cargó ninguna carta desde Google Sheets.<br>
+      Esto normalmente es un problema de conexión, no de datos.<br>
+      <button onclick="location.reload()" style="margin-top:10px;padding:8px 16px;border-radius:8px;border:2px solid var(--stamp-error);background:transparent;color:var(--stamp-error);font-weight:600;">🔄 Reintentar</button></div>`;
+  }
+
+  let detalle = [];
+  if(termino) detalle.push(`buscando "<b>${escapeHtml(termino)}</b>"`);
+  const nombresFiltro = { OTROS: "Otros", UEI: "Entidad UNJBG", SUP: "Supervisión" };
+  if(entidadFiltro) detalle.push(`con el filtro "<b>${nombresFiltro[entidadFiltro] || entidadFiltro}</b>" activo`);
+  if(serieFiltro) detalle.push(`en la serie "<b>${serieFiltro === "OBRA" ? "Obra" : "Mantenimiento"}</b>"`);
+
+  return `<div class="estado">
+    Sin resultados ${detalle.length ? detalle.join(" y ") : ""}.<br>
+    <span style="font-size:12px">(Sí hay ${totalCargado} cartas cargadas en total — solo no coinciden con esto)</span><br>
+    <button onclick="document.getElementById('buscador').value='';entidadFiltro=null;serieFiltro=null;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));render();"
+      style="margin-top:10px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;">✕ Limpiar búsqueda y filtros</button>
+  </div>`;
+}
+
+function escapeHtml(str){
+  return String(str||"").replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[m]));
+}
+
+// ---- Panel de control: cuadrícula tipo Excel + subidor de PDF ----
+let filasNuevas = [];        // filas en blanco/prellenadas aún no guardadas
+let archivosPendientes = {}; // key de fila -> File pendiente de subir
+// (se quitó el sistema de deshacer/Ctrl+Z por seguridad — cada acción ya pide confirmación o PIN)
+let ordenDescendente = false; // false = como está en el Sheet, true = por fecha real (recientes primero)
+let entidadFiltroPanel = null; // filtro Municipalidad/Supervisión/Otros, solo aplica a Recibidos aquí
+
+const COLUMNAS = {
+  emitida: [
+    { key: "numero", label: "N° CARTA", ancho: "70px" },
+    { key: "serie", label: "SERIE", ancho: "70px" },
+    { key: "asunto", label: "ASUNTO", ancho: "260px" },
+    { key: "fechaRealizado", label: "F. REALIZADO", ancho: "95px" },
+    { key: "fecha", label: "F. RECEPCIONADO", ancho: "100px" },
+    { key: "informe", label: "N° INFORME", ancho: "80px" },
+    { key: "entidad", label: "PARA", ancho: "160px" },
+    { key: "plazo", label: "PLAZO", ancho: "100px" },
+    { key: "plazoDias", label: "PLAZO (DÍAS)", ancho: "90px" },
+    { key: "plazoTipo", label: "TIPO DÍAS", ancho: "90px" },
+    { key: "estado", label: "ESTADO", ancho: "100px" },
+    { key: "tipoContenido", label: "TIPO", ancho: "130px" },
+    { key: "respondeANumero", label: "RESPONDE A N°", ancho: "100px" },
+    { key: "fechaLimite", label: "VENCE EL", ancho: "100px" },
+    { key: "link", label: "PDF (link)", ancho: "160px" }
+  ],
+  recibida: [
+    { key: "numero", label: "N° CARTA", ancho: "70px" },
+    { key: "asunto", label: "ASUNTO", ancho: "260px" },
+    { key: "codigoDe", label: "CÓDIGO", ancho: "150px" },
+    { key: "fecha", label: "F. RECEPCIONADA", ancho: "100px" },
+    { key: "entidad", label: "DE (entidad)", ancho: "160px" },
+    { key: "para", label: "PARA (persona)", ancho: "160px" },
+    { key: "plazo", label: "PLAZO", ancho: "100px" },
+    { key: "plazoDias", label: "PLAZO (DÍAS)", ancho: "90px" },
+    { key: "plazoTipo", label: "TIPO DÍAS", ancho: "90px" },
+    { key: "estado", label: "ESTADO", ancho: "100px" },
+    { key: "tipoContenido", label: "TIPO", ancho: "130px" },
+    { key: "respondeANumero", label: "RESPONDE A N°", ancho: "100px" },
+    { key: "fechaLimite", label: "VENCE EL", ancho: "100px" },
+    { key: "link", label: "PDF (link)", ancho: "160px" }
+  ]
+};
+
+function renderFormulario(main){
+  if(!panelDesbloqueado){
+    main.innerHTML = `
+      <div class="formulario gate">
+        <p>🔒 Panel de control — solo para personas autorizadas.<br>Ingresa el PIN para continuar.</p>
+        <input type="password" id="pinEntrada" inputmode="numeric" placeholder="••••">
+        <button class="btn-guardar" onclick="intentarDesbloquear()">Entrar</button>
+        <div class="msg-form err" id="msgGate"></div>
+      </div>`;
+    document.getElementById("pinEntrada").addEventListener("keydown", e => { if(e.key === "Enter") intentarDesbloquear(); });
+    return;
+  }
+
+  const cols = COLUMNAS[tipoFormulario];
+  const filasExistentes = tipoFormulario === "emitida" ? DATA.emitidas : DATA.recibidas;
+  let pares = filasExistentes.map((f, i) => ({ f, i }));
+
+  // El filtro de entidad SOLO aplica a Recibidos (igual que en la lista principal).
+  // Se filtra sobre "pares" (no sobre el array original) para no perder el índice real
+  // que usan autoguardarFila/eliminarFilaExistente para ubicar la fila verdadera.
+  if(tipoFormulario === "recibida" && entidadFiltroPanel){
+    pares = pares.filter(p => {
+      const cod = codigoEntidadDe(p.f);
+      return entidadFiltroPanel === "OTROS" ? (cod === "OTRO") : (cod === entidadFiltroPanel);
+    });
+  }
+
+  // Orden: por fecha real (recientes primero) o tal cual está en el Sheet.
+  const paresOrdenados = ordenDescendente
+    ? [...pares].sort((a, b) => fechaAValor(b.f.fecha) - fechaAValor(a.f.fecha))
+    : pares;
+
+  main.innerHTML = `
+    <div class="panel-header">
+      <div class="segmentado" style="width:auto;">
+        <button type="button" class="${tipoFormulario==='recibida'?'on':''}" onclick="cambiarTipo('recibida')">Recibidos</button>
+        <button type="button" class="${tipoFormulario==='emitida'?'on':''}" onclick="cambiarTipo('emitida')">Emitidos</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-secundario" id="btnZip" onclick="descargarTodosZip()">⬇ Descargar todos (ZIP)</button>
+        <button class="btn-secundario" onclick="toggleOrden()">↕ ${ordenDescendente ? "Ordenado por fecha (recientes primero)" : "Como está en el Sheet"}</button>
+        ${tipoFormulario === 'emitida' ? `<button class="btn-secundario" onclick="agregarFilaVacia()">+ Nueva fila</button>` : ''}
+      </div>
+    </div>
+
+    ${tipoFormulario === 'recibida' ? `
+    <div class="chips" style="margin:0 0 10px 0;">
+      <div class="chip ${entidadFiltroPanel==='UEI'?'on':''}" onclick="filtrarEntidadPanel('UEI')">Entidad UNJBG</div>
+      <div class="chip ${entidadFiltroPanel==='SUP'?'on':''}" onclick="filtrarEntidadPanel('SUP')">Supervisión</div>
+      <div class="chip ${entidadFiltroPanel==='OTROS'?'on':''}" onclick="filtrarEntidadPanel('OTROS')">Otros</div>
+    </div>` : ''}
+
+    ${tipoFormulario === 'recibida' ? `<p style="font-size:11.5px;color:var(--ink-soft);margin:-4px 0 10px 0;">ℹ️ Las cartas recibidas se agregan solo subiendo el PDF (abajo) — no se escriben filas a mano aquí, para que coincidan siempre con el documento real.</p>` : ''}
+
+    <label>📥 Subir PDF (lo lee con OCR + IA y agrega una fila nueva al final, ya prellenada, incluyendo plazo/estado/tipo si la carta los menciona)</label>
+    <div class="dropzone" id="dropzone">
+      <span class="icono">📄</span>
+      <span class="texto" id="dropzoneTexto">Arrastra el PDF aquí, o toca para elegirlo</span>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:13px;color:var(--ink-soft);margin:8px 0 0 0;font-weight:400;">
+      <input type="checkbox" id="chkUsarIA" checked style="width:auto;">
+      🤖 Usar IA para detectar plazo/estado/tipo automáticamente
+    </label>
+    <p style="font-size:11px;color:var(--ink-soft);margin:2px 0 0 26px;">Desactívalo para cartas antiguas que solo quieres archivar (sin analizar) — así no gastas cupo de IA en cartas donde no hace falta.</p>
+    <input type="file" id="fArchivoOculto" accept="application/pdf" style="display:none">
+
+    <div class="grid-wrap" style="margin-top:14px;">
+      <table class="grid tabla-cartas">
+        <thead><tr>
+          ${cols.map(c => `<th style="${c.ancho!=='auto'?'width:'+c.ancho:''}">${c.label}</th>`).join("")}
+          <th style="width:70px"></th>
+        </tr></thead>
+        <tbody id="cuerpoGrid">
+          ${paresOrdenados.map(p => filaHTML(p.f, cols, "existente_"+p.i, false)).join("")}
+          ${filasNuevas.map((f, i) => filaHTML(f, cols, "nueva_"+i, true)).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    ${tipoFormulario === 'emitida' ? `<button class="btn-secundario" style="margin-top:10px;" onclick="agregarFilaVacia()">+ Nueva fila (al final)</button>` : ''}
+
+    <p style="font-size:11.5px;color:var(--ink-soft);margin-top:12px;">💾 Cada celda se guarda sola al tocar fuera de ella (como en un Excel real) — no hace falta ningún botón de guardar.</p>`;
+
+  const dz = document.getElementById("dropzone");
+  const inputOculto = document.getElementById("fArchivoOculto");
+  dz.addEventListener("click", () => inputOculto.click());
+  inputOculto.addEventListener("change", () => { if(inputOculto.files[0]) manejarArchivo(inputOculto.files[0]); });
+  ["dragover","dragenter"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("arrastrando"); }));
+  ["dragleave","drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("arrastrando"); }));
+  dz.addEventListener("drop", e => { if(e.dataTransfer.files[0]) manejarArchivo(e.dataTransfer.files[0]); });
+}
+
+function filaHTML(f, cols, key, esNueva){
+  const celdas = cols.map(c => {
+    if(c.key === "link"){
+      return `<td><input class="c-link" value="${escapeAtributo(f.link || "")}" onblur="autoguardarFila('${key}')"></td>`;
+    }
+    if(c.key === "asunto"){
+      return `<td><textarea class="c-asunto" rows="2" style="width:100%;min-width:220px;resize:vertical;border:1px solid transparent;background:transparent;padding:9px 8px;font-size:13.5px;font-family:'Inter',sans-serif;border-radius:5px;" onblur="autoguardarFila('${key}')">${escapeHtml(f.asunto || "")}</textarea></td>`;
+    }
+    return `<td><input class="c-${c.key}" value="${escapeAtributo(f[c.key] || "")}" onblur="autoguardarFila('${key}')"></td>`;
+  }).join("");
+  const botonAbrir = `<button type="button" class="btn-fila" style="background:transparent;color:var(--stamp-teal);border:1.5px solid var(--stamp-teal);" onclick="abrirLinkFila('${key}')" title="Abrir PDF">🔗</button>`;
+  const accionBorrar = esNueva ? `eliminarFilaNueva('${key}')` : `eliminarFilaExistente('${key}')`;
+  const botonBorrar = `<button class="btn-fila borrar" onclick="${accionBorrar}" title="Quitar esta carta">✕</button>`;
+  return `<tr data-key="${key}" class="${esNueva ? 'nueva' : ''}">
+    ${celdas}
+    <td class="col-guardar">${botonAbrir}${botonBorrar}</td>
+  </tr>`;
+}
+
+function abrirLinkFila(key){
+  const tr = document.querySelector(`tr[data-key="${key}"]`);
+  const val = tr.querySelector(".c-link").value.trim();
+  if(val) window.open(val, "_blank", "noopener");
+  else alert("Esta fila todavía no tiene un PDF/link guardado.");
+}
+
+async function eliminarFilaExistente(key){
+  const tr = document.querySelector(`tr[data-key="${key}"]`);
+  const numero = tr.querySelector(".c-numero").value.trim();
+  const idx = parseInt(key.split("_")[1], 10);
+  const item = (tipoFormulario === "emitida" ? DATA.emitidas : DATA.recibidas)[idx];
+  if(!confirm(`¿Quitar la carta N° ${numero} de ${tipoFormulario === 'emitida' ? 'Emitidos' : 'Recibidos'}?\n\nEsto borra la fila del Google Sheet Y manda el PDF a la papelera de Drive (recuperable ahí por un tiempo, no se borra para siempre al toque).`)) return;
+  if(!pinSesion){ alert("Sesión sin PIN — vuelve a entrar al panel."); return; }
+
+  tr.style.opacity = "0.35";
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "eliminarCarta", pin: pinSesion, tipo: tipoFormulario, numero, fila: item ? item.fila : undefined, hoja: item ? item.hoja : undefined, serie: item ? item.serie : undefined })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    if(tipoFormulario === "emitida") DATA.emitidas.splice(idx, 1); else DATA.recibidas.splice(idx, 1);
+    renderFormulario(document.getElementById("main"));
+  } catch (err) {
+    tr.style.opacity = "1";
+    alert("No se pudo quitar la carta: " + err.message);
+  }
+}
+
+function escapeAtributo(str){ return escapeHtml(str).replace(/"/g, "&quot;"); }
+
+function eliminarFilaNueva(key){
+  const idx = parseInt(key.split("_")[1], 10);
+  filasNuevas.splice(idx, 1);
+  delete archivosPendientes[key];
+  renderFormulario(document.getElementById("main"));
+}
+
+function toggleOrden(){
+  ordenDescendente = !ordenDescendente;
+  renderFormulario(document.getElementById("main"));
+}
+
+function filtrarEntidadPanel(valor){
+  entidadFiltroPanel = (entidadFiltroPanel === valor) ? null : valor;
+  renderFormulario(document.getElementById("main"));
+}
+
+async function intentarDesbloquear(){
+  const val = document.getElementById("pinEntrada").value.trim();
+  const msg = document.getElementById("msgGate");
+  const btn = document.querySelector(".gate .btn-guardar");
+
+  if(!val){ msg.textContent = "Ingresa un PIN."; return; }
+
+  msg.textContent = "Verificando..."; msg.className = "msg-form";
+  if(btn) btn.disabled = true;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "verificarPin", pin: val })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "PIN incorrecto.");
+
+    pinSesion = val;
+    panelDesbloqueado = true;
+    renderFormulario(document.getElementById("main"));
+  } catch (err) {
+    msg.textContent = "❌ " + err.message;
+    msg.className = "msg-form err";
+    if(btn) btn.disabled = false;
+  }
+}
+
+async function descargarTodosZip(){
+  if(!pinSesion){ alert("Ingresa al panel con tu PIN primero."); return; }
+  const nombreGrupo = tipoFormulario === 'emitida' ? 'Emitidos' : 'Recibidos';
+  if(!confirm(`¿Descargar todos los PDFs de ${nombreGrupo} en un solo ZIP?\n\nSi hay muchos archivos puede tardar uno o dos minutos.`)) return;
+
+  const btn = document.getElementById("btnZip");
+  const textoOriginal = btn.textContent;
+  btn.textContent = "⏳ Generando ZIP..."; btn.disabled = true;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "descargarZip", pin: pinSesion, tipo: tipoFormulario, serie: serieFiltro || undefined })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+    window.open(data.url, "_blank");
+  } catch (err) {
+    alert("No se pudo generar el ZIP: " + err.message);
+  } finally {
+    btn.textContent = textoOriginal; btn.disabled = false;
+  }
+}
+
+function cambiarTipo(tipo){
+  tipoFormulario = tipo;
+  renderFormulario(document.getElementById("main"));
+}
+
+function agregarFilaVacia(){
+  const cols = COLUMNAS[tipoFormulario];
+  const vacia = {};
+  cols.forEach(c => vacia[c.key] = "");
+  filasNuevas.push(vacia);
+  renderFormulario(document.getElementById("main"));
+}
+
+// ---- Lee el nombre del PDF igual que tu DRIVE.gs, para autocompletar una fila nueva ----
+// Lee los nombres que produce el nombrador de Python:
+//   AAAA-CARTA N°NNN-CODIGO-ASUNTO-DD.MM.AAAA.pdf
+function parsearNombreArchivo(nombreOriginal){
+  let base = String(nombreOriginal || "").replace(/\.pdf$/i, "").trim().replace(/\s*\(\d+\)$/, "");
+
+  let fecha = "";
+  const mFecha = base.match(/-(\d{1,2}\.\d{1,2}\.\d{4})$/);
+  if(mFecha){ fecha = mFecha[1].replace(/\./g, "/"); base = base.substring(0, mFecha.index); }
+
+  const mCab = base.match(/^(20\d{2})\s*-\s*CARTA\s*N[°º]?\s*(\d{1,4})\s*-\s*(.*)$/i);
+  if(!mCab) return null;
+
+  const numero = String(parseInt(mCab[2], 10));
+  const resto = mCab[3].trim();
+
+  // El codigo son los primeros tramos cortos y sin espacios; el primero con
+  // espacios ya es el asunto.
+  const partes = resto.split("-");
+  const tramos = [];
+  while(partes.length > 1 && partes[0].indexOf(" ") === -1 && partes[0].length <= 12){
+    tramos.push(partes.shift().trim());
+  }
+  const codigo = tramos.join("-");
+  const asunto = (tramos.length ? partes.join("-") : resto).trim();
+
+  const cod = codigo.toUpperCase();
+  let tipo = "recibida", serie = "", entidad = "", codigoDe = codigo;
+
+  if(cod.includes("CVLG")){
+    tipo = "emitida"; serie = "MANT"; codigoDe = "";
+    entidad = "UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN";
+  } else if(cod.includes("CT-UNJBG")){
+    tipo = "emitida"; serie = "OBRA"; codigoDe = "";
+    entidad = "UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN";
+  } else if(cod.includes("UEI") || cod.includes("DIGA")){
+    tipo = "recibida"; codigoDe = "UEI-DIGA-UNJBG";
+    entidad = "UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN\n(UEI - DIGA)";
+  }
+
+  return { tipo, serie, numero, entidad, codigoDe, asunto, fecha };
+}
+
+async function renderizarPrimeraPagina(file){
+  try {
+    const url = URL.createObjectURL(file);
+    const pdf = await pdfjsLib.getDocument(url).promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 2.0 });
+    const canvas = document.createElement("canvas");
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+    URL.revokeObjectURL(url);
+    return canvas.toDataURL("image/png");
+  } catch (e) {
+    console.warn("No se pudo previsualizar el PDF:", e);
+    return null;
+  }
+}
+
+// Genera una vista previa tanto de fotos (JPG/PNG) como de PDFs
+async function generarPreviewArchivo(file){
+  if(file.type && file.type.startsWith("image/")){
+    return URL.createObjectURL(file);
+  }
+  if(file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")){
+    return await renderizarPrimeraPagina(file);
+  }
+  return null;
+}
+
+async function manejarArchivo(file){
+  document.getElementById("dropzoneTexto").textContent = "🔍 Leyendo el documento con OCR + IA (unos segundos)...";
+  document.getElementById("dropzone").classList.add("arrastrando");
+
+  const [resultadoOCR, imagenPreview] = await Promise.all([
+    (async () => {
+      let parsed = null, textoLeido = "", errorServidor = "";
+      try {
+        const base64 = await archivoABase64(file);
+        const usarIA = document.getElementById("chkUsarIA") ? document.getElementById("chkUsarIA").checked : true;
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ accion: "leerPDF", pin: pinSesion, archivoBase64: base64, mimeType: file.type || "application/pdf", usarIA })
+        });
+        const data = await res.json();
+        if(data.ok){ parsed = data.datos; textoLeido = data.textoLeido || ""; }
+        else errorServidor = data.error || "Error desconocido del servidor.";
+      } catch (e) {
+        errorServidor = "Error de conexión: " + e.message;
+      }
+      return { parsed, textoLeido, errorServidor };
+    })(),
+    renderizarPrimeraPagina(file)
+  ]);
+
+  document.getElementById("dropzoneTexto").textContent = "Arrastra el PDF aquí, o toca para elegirlo";
+  document.getElementById("dropzone").classList.remove("arrastrando");
+
+  abrirModalRevision(file, resultadoOCR.parsed, resultadoOCR.textoLeido, resultadoOCR.errorServidor, imagenPreview);
+}
+
+function abrirModalRevision(file, parsed, textoLeido, errorServidor, imagenPreview){
+  const tipo = (parsed && parsed.tipo) || tipoFormulario;
+
+  // Cambiamos de inmediato el panel de fondo (grid de Emitidos/Recibidos) para que
+  // coincida con lo detectado, así no queda confuso ver "Recibidos" detrás mientras
+  // el modal ya sabe que es una carta Emitida (o viceversa).
+  if(tipoFormulario !== tipo){
+    tipoFormulario = tipo;
+    renderFormulario(document.getElementById("main"));
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "overlay-modal";
+  overlay.id = "modalRevision";
+
+  overlay.innerHTML = `
+    <div class="modal-panel">
+      <h3>📄 Revisa antes de guardar</h3>
+      <div class="archivo-nombre">${escapeHtml(file.name)}</div>
+
+      <div class="modal-body">
+        <div class="modal-preview">
+          ${imagenPreview ? `<img src="${imagenPreview}">` : `<div class="modal-aviso">No se pudo generar una vista previa de la imagen — puedes seguir corrigiendo los datos igual.</div>`}
+        </div>
+
+        <div class="modal-fields">
+          ${errorServidor ? `<div class="modal-aviso">⚠️ El servidor no pudo leer el documento (${escapeHtml(errorServidor)}). Completa los datos a mano.</div>` : ""}
+          ${!errorServidor && (!parsed || !parsed.numero) ? `<div class="modal-aviso">🔍 El OCR no identificó bien el número — revisa y completa a mano.<br><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;">${escapeHtml(textoLeido).substring(0,200) || "(no se leyó texto)"}</span></div>` : ""}
+
+          <label>Tipo de carta</label>
+          <div class="segmentado">
+            <button type="button" id="mTipoRecibida" class="${tipo==='emitida'?'':'on'}" onclick="cambiarTipoModal('recibida')">Recibida</button>
+            <button type="button" id="mTipoEmitida" class="${tipo==='emitida'?'on':''}" onclick="cambiarTipoModal('emitida')">Emitida</button>
+          </div>
+
+          <label>N° de carta</label>
+          <input type="text" id="mNumero" value="${escapeAtributo(parsed && parsed.numero || "")}" inputmode="numeric">
+
+          <label>Fecha</label>
+          <input type="date" id="mFecha" value="${(() => { const f = parsed && parsed.fecha ? fechaDesdeDDMMYYYY(parsed.fecha) : null; return f ? fechaAISOString(f) : ""; })()}" onchange="actualizarFechaLimiteSugerida()">
+
+          <label>Asunto</label>
+          <textarea id="mAsunto" rows="3">${escapeHtml(parsed && parsed.asunto || "")}</textarea>
+
+          <div id="mWrapSerie" style="${tipo==='emitida'?'':'display:none'}">
+            <label>Serie de la carta emitida</label>
+            <select id="mSerie">
+              <option value="MANT" ${(parsed&&parsed.serie)==='OBRA'?'':'selected'}>Mantenimiento (UNJBG/CVLG/EHP)</option>
+              <option value="OBRA" ${(parsed&&parsed.serie)==='OBRA'?'selected':''}>Obra (CT/UNJBG/TACNA)</option>
+            </select>
+          </div>
+
+          <div id="mWrapEntidad">
+            <label id="mLabelEntidad">${tipo === 'emitida' ? 'Dirigida a (entidad)' : 'Entidad remitente'}</label>
+            <select id="mEntidad" onchange="autocompletarCodigoModal()">
+              <option value="UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN&#10;(UEI - DIGA)">Entidad UNJBG (UEI - DIGA)</option>
+              <option value="SUPERVISION">Supervisión</option>
+              <option value="OTRO">Otro</option>
+            </select>
+          </div>
+
+          <div id="mWrapCodigo" style="${tipo==='emitida'?'display:none':''}">
+            <label>Código (columna B)</label>
+            <input type="text" id="mCodigo" placeholder="Ej: GDTI - GM - MDCN - T">
+          </div>
+
+          <div id="mWrapInforme" style="${tipo==='emitida'?'':'display:none'}">
+            <label>N° Informe (opcional)</label>
+            <input type="text" id="mInforme">
+          </div>
+
+          <label>Plazo (si la carta menciona uno)</label>
+          <input type="text" id="mPlazo" value="${escapeAtributo(parsed && parsed.plazo || "")}" placeholder="Ej: 10 días hábiles">
+
+          <label>Plazo en días (número, para calcular la fecha límite)</label>
+          <input type="text" id="mPlazoDias" value="${escapeAtributo(parsed && parsed.plazoDias || "")}" inputmode="numeric" placeholder="Ej: 5" oninput="actualizarFechaLimiteSugerida()">
+
+          <label>Tipo de días</label>
+          <select id="mPlazoTipo" onchange="actualizarFechaLimiteSugerida()">
+            <option value="calendario" ${!(parsed && parsed.plazoTipo) || (parsed && parsed.plazoTipo === 'calendario') ? 'selected' : ''}>Días calendario</option>
+            <option value="habiles" ${(parsed&&parsed.plazoTipo)==='habiles'?'selected':''}>Días hábiles (sin sáb./dom.)</option>
+          </select>
+
+          <label>Fecha límite para responder (calculada — corrígela si cae feriado)</label>
+          <input type="date" id="mFechaLimite">
+          <p style="font-size:11px;color:var(--ink-soft);margin:4px 0 0 0;">📌 Se calcula sola desde la Fecha + Plazo. Los feriados no se detectan automáticamente — si uno cae en el rango, ajusta esta fecha a mano.</p>
+          <label>Estado</label>
+          <select id="mEstado">
+            <option value="no_aplica" ${!(parsed && parsed.estado) || (parsed && parsed.estado === 'no_aplica') ? 'selected' : ''}>No aplica / Informativa</option>
+            <option value="pendiente" ${(parsed&&parsed.estado)==='pendiente'?'selected':''}>Pendiente de respuesta</option>
+            <option value="aprobado" ${(parsed&&parsed.estado)==='aprobado'?'selected':''}>Aprobado</option>
+            <option value="rechazado" ${(parsed&&parsed.estado)==='rechazado'?'selected':''}>Rechazado</option>
+            <option value="observado" ${(parsed&&parsed.estado)==='observado'?'selected':''}>Observado</option>
+          </select>
+
+          <label>Tipo de contenido</label>
+          <select id="mTipo">
+            <option value="informativo" ${!(parsed && parsed.tipoContenido) || (parsed && parsed.tipoContenido === 'informativo') ? 'selected' : ''}>Informativo</option>
+            <option value="consulta_nueva" ${(parsed&&parsed.tipoContenido)==='consulta_nueva'?'selected':''}>Consulta nueva (pide algo)</option>
+            <option value="respuesta_seguimiento" ${(parsed&&parsed.tipoContenido)==='respuesta_seguimiento'?'selected':''}>Respuesta / seguimiento</option>
+            <option value="aprobacion" ${(parsed&&parsed.tipoContenido)==='aprobacion'?'selected':''}>Aprobación</option>
+            <option value="rechazo" ${(parsed&&parsed.tipoContenido)==='rechazo'?'selected':''}>Rechazo</option>
+            <option value="observacion" ${(parsed&&parsed.tipoContenido)==='observacion'?'selected':''}>Observación</option>
+          </select>
+
+          <label>Responde a carta N° (si aplica)</label>
+          <input type="text" id="mRespondeA" list="mRespondeADatalist" value="${escapeAtributo(parsed && parsed.respondeANumero || "")}" placeholder="Escribe para buscar por N° o asunto..." oninput="actualizarRespondeADatalist()">
+          <datalist id="mRespondeADatalist"></datalist>
+          <p style="font-size:11px;color:var(--ink-soft);margin:4px 0 0 0;">🔎 Empieza a escribir el N° o una palabra del asunto — se sugiere solo, entre las cartas ya cargadas (sin conectarse al servidor, es instantáneo).</p>
+
+          ${parsed && parsed.avisoIA ? `<div class="modal-aviso">🤖 La IA no pudo analizar plazo/estado automáticamente (${escapeHtml(parsed.avisoIA)}) — complétalo a mano si corresponde.</div>` : ""}
+
+          <div class="modal-botones">
+            <button class="cancelar" onclick="cerrarModalRevision()">Cancelar</button>
+            <button class="confirmar" id="btnConfirmarModal" onclick="confirmarGuardarModal()">✅ Guardar carta</button>
+          </div>
+          <div class="msg-form" id="msgModal"></div>
+        </div>
+      </div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  window._archivoModalActual = file;
+  window._tipoModalActual = tipo;
+  window._referenciasModalActual = (parsed && parsed.referencias) || "";
+  autocompletarCodigoModal();
+  actualizarFechaLimiteSugerida();
+  actualizarRespondeADatalist();
+}
+
+function actualizarFechaLimiteSugerida(){
+  const campoFecha = document.getElementById("mFecha");
+  const campoDias = document.getElementById("mPlazoDias");
+  const campoTipo = document.getElementById("mPlazoTipo");
+  const campoLimite = document.getElementById("mFechaLimite");
+  if(!campoFecha || !campoDias || !campoTipo || !campoLimite) return;
+
+  const fechaBase = fechaDesdeISO(campoFecha.value);
+  const limite = calcularFechaLimite(fechaBase, campoDias.value, campoTipo.value);
+  if(limite) campoLimite.value = fechaAISOString(limite);
+}
+
+function autocompletarCodigoModal(){
+  const entidad = document.getElementById("mEntidad").value;
+  const campoCodigo = document.getElementById("mCodigo");
+  if(!campoCodigo) return;
+  if(entidad.includes("UEI")) campoCodigo.value = "UEI-DIGA-UNJBG";
+  else if(entidad === "SUPERVISION") campoCodigo.value = "";
+  else campoCodigo.value = "";
+}
+
+// Sugerencias del campo "Responde a carta N°" — 100% del lado del cliente, con los datos
+// que YA están cargados en DATA (no hace ninguna llamada al servidor, así que nunca puede
+// ser la causa de una demora al guardar).
+function actualizarRespondeADatalist(){
+  const input = document.getElementById("mRespondeA");
+  const dl = document.getElementById("mRespondeADatalist");
+  if(!input || !dl) return;
+  const termino = input.value.trim().toUpperCase();
+  const todas = [...(DATA.emitidas||[]), ...(DATA.recibidas||[])];
+  const filtradas = (termino
+    ? todas.filter(it => String(it.numero||"").toUpperCase().includes(termino) || String(it.asunto||"").toUpperCase().includes(termino))
+    : todas
+  ).slice(0, 30);
+  dl.innerHTML = filtradas.map(it =>
+    `<option value="${escapeAtributo(it.numero)}">${escapeAtributo(it.numero)} — ${escapeAtributo(String(it.asunto||"").substring(0,60))}</option>`
+  ).join("");
+}
+
+function cambiarTipoModal(tipo){
+  window._tipoModalActual = tipo;
+  document.getElementById("mTipoRecibida").classList.toggle("on", tipo === "recibida");
+  document.getElementById("mTipoEmitida").classList.toggle("on", tipo === "emitida");
+  document.getElementById("mLabelEntidad").textContent = tipo === "emitida" ? "Dirigida a (entidad)" : "Entidad remitente";
+  document.getElementById("mWrapCodigo").style.display = tipo === "emitida" ? "none" : "block";
+  document.getElementById("mWrapInforme").style.display = tipo === "emitida" ? "block" : "none";
+  document.getElementById("mWrapSerie").style.display = tipo === "emitida" ? "block" : "none";
+}
+
+function cerrarModalRevision(){
+  const modal = document.getElementById("modalRevision");
+  if(modal) modal.remove();
+  window._archivoModalActual = null;
+}
+
+// Antes de dejar reintentar un guardado que dio error, revisa si la carta YA quedó
+// guardada (el error pudo ser solo de la respuesta, no del guardado real) — evita que
+// un reintento a ciegas cree una carta duplicada, ahora que un PDF nuevo siempre agrega
+// una fila en vez de buscar y pisar una existente.
+function existeCartaGuardada(tipo, numero, entidad, fechaDDMMYYYY){
+  const lista = (tipo === "emitida" ? DATA.emitidas : DATA.recibidas) || [];
+  const numeroBuscado = soloNumero(numero);
+  if(!numeroBuscado) return false;
+  const codigoBuscado = codigoEntidadDe(entidad);   // aqui entidad llega como texto
+  const anioBuscado = (String(fechaDDMMYYYY || "").match(/\d{4}/) || [])[0];
+  return lista.some(it =>
+    soloNumero(it.numero) === numeroBuscado &&
+    codigoEntidadDe(it) === codigoBuscado &&
+    (!anioBuscado || String(it.fecha || "").includes(anioBuscado))
+  );
+}
+
+async function confirmarGuardarModal(){
+  if(!pinSesion){ alert("Sesión sin PIN — cierra este panel y vuelve a entrar."); return; }
+
+  const numero = document.getElementById("mNumero").value.trim();
+  const fechaISO = document.getElementById("mFecha").value;
+  const asunto = document.getElementById("mAsunto").value.trim();
+  const entidad = document.getElementById("mEntidad").value;
+  const tipo = window._tipoModalActual;
+  const msg = document.getElementById("msgModal");
+
+  if(!numero){ msg.textContent = "Falta el N° de carta."; msg.className = "msg-form err"; return; }
+
+  const btn = document.getElementById("btnConfirmarModal");
+  btn.disabled = true; btn.textContent = "Guardando...";
+
+  let fecha = "DD/MM/" + new Date().getFullYear();
+  if(fechaISO){ const [a,m,d] = fechaISO.split("-"); fecha = `${d}/${m}/${a}`; }
+
+  try {
+    const body = { accion: "guardarCarta", pin: pinSesion, tipo, numero, fecha, asunto, entidad, referencias: window._referenciasModalActual || "" };
+    if(tipo === "emitida"){
+      body.informe = document.getElementById("mInforme").value.trim();
+      body.serie = document.getElementById("mSerie").value;
+    } else {
+      body.codigoDe = document.getElementById("mCodigo").value.trim();
+    }
+    body.plazo = document.getElementById("mPlazo").value.trim();
+    body.plazoDias = document.getElementById("mPlazoDias").value.trim();
+    body.plazoTipo = document.getElementById("mPlazoTipo").value;
+    const fechaLimiteISO = document.getElementById("mFechaLimite").value;
+    body.fechaLimite = fechaLimiteISO ? (() => { const [a,m,d] = fechaLimiteISO.split("-"); return `${d}/${m}/${a}`; })() : "";
+    body.estado = document.getElementById("mEstado").value;
+    body.tipoContenido = document.getElementById("mTipo").value;
+    body.respondeANumero = document.getElementById("mRespondeA").value.trim();
+
+    if(window._archivoModalActual){
+      body.archivoBase64 = await archivoABase64(window._archivoModalActual);
+      body.mimeType = window._archivoModalActual.type || "application/pdf";
+    }
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    tipoFormulario = tipo;
+    cerrarModalRevision();
+    await cargarDatos();
+    renderFormulario(document.getElementById("main"));
+  } catch (err) {
+    // A veces la carta SÍ se guarda en el Sheet (el OCR + la IA tardan mucho con PDFs
+    // largos de varias páginas) pero la respuesta no llega a tiempo al navegador.
+    // Refrescamos y REVISAMOS nosotros mismos si ya quedó guardada, para no dejar que
+    // un reintento a ciegas la duplique.
+    await cargarDatos();
+    if(existeCartaGuardada(tipo, numero, entidad, fecha)){
+      msg.textContent = "✅ Tranquilo: SÍ se guardó — el error fue solo en la respuesta del servidor, no en el guardado. Ya aparece en la lista. Cierra este modal; si vuelves a tocar \"Guardar\" quedará duplicada.";
+      msg.className = "msg-form ok";
+      btn.textContent = "Cerrar";
+      btn.disabled = false;
+      btn.onclick = cerrarModalRevision;
+    } else {
+      msg.textContent = "⚠️ " + err.message + " — Revisé la lista recién actualizada y esta carta NO aparece, así que de verdad no se guardó. Puedes reintentar con confianza.";
+      msg.className = "msg-form err";
+      btn.disabled = false; btn.textContent = "✅ Guardar carta";
+    }
+  }
+}
+
+function archivoABase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function autoguardarFila(key){
+  const tr = document.querySelector(`tr[data-key="${key}"]`);
+  if(!tr) return;
+  const cols = COLUMNAS[tipoFormulario];
+  const valores = {};
+  cols.forEach(c => { valores[c.key] = tr.querySelector(".c-" + c.key).value.trim(); });
+
+  if(!valores.numero) return; // todavía no hay nada que guardar en esa fila
+  if(!pinSesion){ alert("Sesión sin PIN — vuelve a entrar al panel."); panelDesbloqueado = false; renderFormulario(document.getElementById("main")); return; }
+
+  let filaReal = undefined, hojaReal = undefined;
+  if(key.startsWith("existente_")){
+    const idx = parseInt(key.split("_")[1], 10);
+    const item = (tipoFormulario === "emitida" ? DATA.emitidas : DATA.recibidas)[idx];
+    if(item){ filaReal = item.fila; hojaReal = item.hoja; }
+  }
+
+  tr.style.transition = "background-color .3s";
+  tr.style.backgroundColor = "#EAF3FD"; // guardando...
+
+  try {
+    const body = { accion: "guardarCarta", pin: pinSesion, tipo: tipoFormulario, numero: valores.numero, fecha: valores.fecha || ("DD/MM/" + new Date().getFullYear()), asunto: valores.asunto, entidad: valores.entidad, fila: filaReal, hoja: hojaReal };
+    if(tipoFormulario === "emitida"){ body.fechaRealizado = valores.fechaRealizado; body.informe = valores.informe; body.serie = valores.serie || "MANT"; }
+    else { body.codigoDe = valores.codigoDe; body.para = valores.para; }
+    body.plazo = valores.plazo;
+    body.plazoDias = valores.plazoDias;
+    body.plazoTipo = valores.plazoTipo;
+    body.fechaLimite = valores.fechaLimite;
+    body.estado = valores.estado;
+    body.tipoContenido = valores.tipoContenido;
+    body.respondeANumero = valores.respondeANumero;
+
+    if(archivosPendientes[key]){
+      body.archivoBase64 = await archivoABase64(archivosPendientes[key]);
+      body.mimeType = archivosPendientes[key].type || "application/pdf";
+    }
+
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    if(data.link) tr.querySelector(".c-link").value = data.link;
+    delete archivosPendientes[key];
+    tr.style.backgroundColor = "#D6EAFB";
+    setTimeout(() => { tr.style.backgroundColor = ""; }, 900);
+
+    if(key.startsWith("nueva_")){
+      const idx = parseInt(key.split("_")[1], 10);
+      const guardada = { ...valores, link: data.link || valores.link };
+      filasNuevas.splice(idx, 1);
+      if(tipoFormulario === "emitida") DATA.emitidas.push(guardada); else DATA.recibidas.push(guardada);
+      renderFormulario(document.getElementById("main")); // recién aquí sí, la fila cambió de sección
+    }
+  } catch (err) {
+    tr.style.backgroundColor = "#FBDCDC";
+    await cargarDatos();
+    if(existeCartaGuardada(tipoFormulario, valores.numero, valores.entidad, valores.fecha)){
+      alert("✅ Tranquilo: SÍ se guardó — el error fue solo en la respuesta del servidor. Ya aparece en la lista actualizada. No vuelvas a tocar esta fila para reintentar, o quedará duplicada; refresca la vista y edítala desde ahí si necesitas corregir algo.");
+    } else {
+      alert("⚠️ " + err.message + "\n\nRevisé la lista recién actualizada y esta carta NO aparece, así que de verdad no se guardó. Puedes reintentar con confianza.");
+    }
+  }
+}
+
+// La carga de datos ya no arranca sola — se dispara al entrar al módulo Cartas (ver irAModulo)
+
+// Botón flotante ir arriba/abajo — solo útil (y visible) en el panel de agregar, donde la tabla es larga
+const btnScroll = document.getElementById("btnScroll");
+function actualizarBotonScroll(){
+  if(currentTab !== "editar"){ btnScroll.style.display = "none"; return; }
+  btnScroll.style.display = "block";
+  const cercaDelFinal = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 80);
+  btnScroll.textContent = cercaDelFinal ? "↑" : "↓";
+}
+function toggleScroll(){
+  const cercaDelFinal = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 80);
+  window.scrollTo({ top: cercaDelFinal ? 0 : document.body.scrollHeight, behavior: "smooth" });
+}
+window.addEventListener("scroll", actualizarBotonScroll);
+window.addEventListener("resize", actualizarBotonScroll);
+
+// Evita que el navegador abra/navegue al archivo si se suelta cerca pero fuera de la zona de arrastre
+["dragover", "drop"].forEach(ev => {
+  window.addEventListener(ev, (e) => {
+    if(!e.target.closest || !e.target.closest("#dropzone")) e.preventDefault();
+  });
+});
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
+// ===================== MÓDULO: REQUERIMIENTOS =====================
+function fechaAISO(fechaTexto){
+  const partes = String(fechaTexto||"").split("/");
+  if(partes.length === 3) return `${partes[2]}-${partes[1].padStart(2,"0")}-${partes[0].padStart(2,"0")}`;
+  return new Date().toISOString().split("T")[0];
+}
+function isoADDMMYYYY(iso){
+  if(!iso) return "";
+  const [a,m,d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+}
+
+let DATA_REQ = []; // array de GRUPOS, cada uno con .items[]
+let filtroEstadoReq = null;
+
+async function pedirPin(){
+  if(pinSesion) return pinSesion;
+  const val = prompt("Ingresa el PIN para hacer este cambio:");
+  if(!val) return null;
+  pinSesion = val;
+  return val;
+}
+
+async function cargarRequerimientos(){
+  const cont = document.getElementById("contenidoRequerimientos");
+  cont.innerHTML = `<div class="estado">Cargando...</div>`;
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "leerRequerimientos" })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+    DATA_REQ = data.items;
+    renderRequerimientos();
+  } catch (err) {
+    cont.innerHTML = `<div class="estado error">No se pudo cargar: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+// Recorta el texto del OCR para quedarnos solo con lo que viene DESPUÉS del
+// encabezado de la tabla (evita leer basura de "Lugar/Obra/Solicitado por...")
+function recortarDesdeEncabezadoTabla(texto){
+  const mayus = texto.toUpperCase();
+  const marcadores = ["DESCRIPCION", "DESCRIPCIÓN"];
+  let idx = -1;
+  marcadores.forEach(m => {
+    const pos = mayus.indexOf(m);
+    if(pos !== -1 && (idx === -1 || pos < idx)) idx = pos;
+  });
+  if(idx === -1) return texto;
+  const finLinea = texto.indexOf("\n", idx);
+  return finLinea !== -1 ? texto.substring(finLinea + 1) : texto.substring(idx);
+}
+
+// Intenta separar el texto (ya recortado) en varias filas de ítems.
+// columnas: nombres de campo en el orden esperado, ej. ['cantidad','unidad','descripcion','partida','observaciones']
+function detectarFilasDesdeTexto(texto, columnas){
+  const recortado = recortarDesdeEncabezadoTabla(texto);
+  const lineas = String(recortado || "").split("\n").map(l => l.replace(/\r/g, "")).filter(l => l.trim());
+  let filas = [];
+
+  // Intento 1: separado por tabulaciones (cuando el OCR reconoce la tabla como tabla real)
+  lineas.forEach(linea => {
+    if(!linea.includes("\t")) return;
+    let partes = linea.split("\t").map(p => p.trim());
+    if(partes.length >= columnas.length){
+      let inicio = partes.length - columnas.length; // toma las últimas N columnas (por si sobra el N° de ítem al inicio)
+      const fila = {};
+      columnas.forEach((c, i) => { fila[c] = partes[inicio + i] || ""; });
+      if(Object.values(fila).some(v => v)) filas.push(fila);
+    }
+  });
+  if(filas.length > 0) return filas;
+
+  // Intento 2: todo en una sola línea separado por espacios (menos confiable)
+  const regexEspacios = /^\S*\s*(\d+(?:[.,]\d+)?)\s+([A-Za-zÁÉÍÓÚÑñ.\-\/]{2,15})\s+(.{3,})$/;
+  lineas.forEach(linea => {
+    const m = linea.match(regexEspacios);
+    if(m){
+      const fila = {};
+      fila[columnas[0]] = m[1];
+      fila[columnas[1]] = m[2].toUpperCase();
+      fila[columnas[2]] = m[3].trim();
+      filas.push(fila);
+    }
+  });
+  return filas;
+}
+
+function renderRequerimientos(){
+  const cont = document.getElementById("contenidoRequerimientos");
+  const contarItems = (est) => DATA_REQ.reduce((n, g) => n + g.items.filter(it => it.estado === est).length, 0);
+  const totalItems = DATA_REQ.reduce((n, g) => n + g.items.length, 0);
+
+  let filasHtml = "";
+  let esPrimerGrupoVisible = true;
+  DATA_REQ.forEach(grupo => {
+    const itemsFiltrados = filtroEstadoReq ? grupo.items.filter(it => it.estado === filtroEstadoReq) : grupo.items;
+    if(itemsFiltrados.length === 0 && grupo.items.length > 0) return; // grupo sin nada que mostrar con este filtro
+
+    if(!esPrimerGrupoVisible){
+      filasHtml += `<tr><td colspan="10" style="border:none;padding:0;height:16px;background:transparent;"></td></tr>`;
+    }
+    esPrimerGrupoVisible = false;
+
+    filasHtml += `<tr>
+      <td colspan="10" style="background:var(--ink);padding:9px 12px;border-radius:8px 8px 0 0;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#fff;">
+          <b>📦 Requerimiento — ${escapeHtml(grupo.fecha)}</b>
+          ${grupo.link
+            ? `<a href="${grupo.link}" target="_blank" rel="noopener" style="color:var(--celeste);">📄 Ver documento</a>`
+            : `<button type="button" onclick="adjuntarArchivoGrupoReq('${grupo.id}')" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.4);border-radius:6px;padding:3px 8px;cursor:pointer;color:#fff;">📎 Adjuntar foto/PDF</button>`}
+          <button type="button" onclick="agregarItemAGrupoReq('${grupo.id}')" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.4);border-radius:6px;padding:4px 10px;cursor:pointer;color:#fff;">+ Ítem</button>
+          <button type="button" onclick="eliminarGrupoReq('${grupo.id}')" style="background:transparent;border:1.5px solid var(--stamp-orange);color:var(--stamp-orange);border-radius:6px;padding:3px 8px;cursor:pointer;">✕ Quitar grupo</button>
+        </div>
+      </td>
+    </tr>`;
+    itemsFiltrados.forEach((item, i) => { filasHtml += filaItemReqHTML(grupo.id, item, i + 1); });
+  });
+
+  cont.innerHTML = `
+    <div class="chips" style="margin-bottom:14px;">
+      <div class="chip ${filtroEstadoReq===null?'on':''}" onclick="filtrarReq(null)">Todos (${totalItems})</div>
+      <div class="chip ${filtroEstadoReq==='pendiente'?'on':''}" onclick="filtrarReq('pendiente')">Pendiente (${contarItems('pendiente')})</div>
+      <div class="chip ${filtroEstadoReq==='pedido'?'on':''}" onclick="filtrarReq('pedido')">Pedido realizado (${contarItems('pedido')})</div>
+      <div class="chip ${filtroEstadoReq==='entregado'?'on':''}" onclick="filtrarReq('entregado')">Entregado (${contarItems('entregado')})</div>
+    </div>
+
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr>
+          <th style="width:44px;">ITEM</th>
+          <th style="width:90px;">CANTIDAD</th>
+          <th style="width:70px;">UND</th>
+          <th>DESCRIPCIÓN</th>
+          <th style="width:150px;">PARTIDA A EJECUTAR</th>
+          <th style="width:170px;">OBSERVACIONES</th>
+          <th style="width:56px;">Pend.</th>
+          <th style="width:56px;">Pedido</th>
+          <th style="width:64px;">Entreg.</th>
+          <th style="width:34px;"></th>
+        </tr></thead>
+        <tbody id="cuerpoGridReq">${filasHtml}</tbody>
+      </table>
+    </div>
+    <button class="btn-secundario" style="margin-top:12px;" onclick="agregarGrupoReqVacio()">+ Nuevo requerimiento</button>
+    <p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;">💾 Cada celda se guarda sola al tocar fuera de ella. Todos los ítems de una misma foto quedan agrupados juntos.</p>`;
+}
+
+function filtrarReq(estado){
+  filtroEstadoReq = estado;
+  renderRequerimientos();
+}
+
+function filaItemReqHTML(grupoId, item, numeroItem){
+  return `<tr data-grupo="${grupoId}" data-item="${item.id}">
+    <td style="text-align:center;font-weight:700;font-family:'IBM Plex Mono',monospace;">${String(numeroItem).padStart(2,"0")}</td>
+    <td><input class="c-cantidad" value="${escapeAtributo(item.cantidad||"")}" onblur="autoguardarItemReq('${grupoId}','${item.id}')"></td>
+    <td><input class="c-unidad" value="${escapeAtributo(item.unidad||"")}" onblur="autoguardarItemReq('${grupoId}','${item.id}')"></td>
+    <td><input class="c-descripcion" value="${escapeAtributo(item.descripcion||"")}" onblur="autoguardarItemReq('${grupoId}','${item.id}')"></td>
+    <td><input class="c-partida" value="${escapeAtributo(item.partida||"")}" onblur="autoguardarItemReq('${grupoId}','${item.id}')"></td>
+    <td><input class="c-observaciones" value="${escapeAtributo(item.observaciones||"")}" onblur="autoguardarItemReq('${grupoId}','${item.id}')"></td>
+    <td style="text-align:center;"><input type="checkbox" ${item.estado==='pendiente'?'checked':''} onchange="cambiarEstadoItemReq('${grupoId}','${item.id}','pendiente')"></td>
+    <td style="text-align:center;"><input type="checkbox" ${item.estado==='pedido'?'checked':''} onchange="cambiarEstadoItemReq('${grupoId}','${item.id}','pedido')"></td>
+    <td style="text-align:center;"><input type="checkbox" ${item.estado==='entregado'?'checked':''} onchange="cambiarEstadoItemReq('${grupoId}','${item.id}','entregado')"></td>
+    <td><button class="btn-fila borrar" onclick="eliminarItemReq('${grupoId}','${item.id}')" title="Quitar ítem">✕</button></td>
+  </tr>`;
+}
+
+function agregarGrupoReqVacio(){
+  const tempId = "nuevo_" + Date.now();
+  DATA_REQ.push({
+    id: tempId, _nueva: true,
+    fecha: isoADDMMYYYY(new Date().toISOString().split("T")[0]),
+    link: "",
+    items: [{ id: "item_" + Date.now(), cantidad: "", unidad: "", descripcion: "", partida: "", observaciones: "", estado: "pendiente", area: "" }]
+  });
+  renderRequerimientos();
+  setTimeout(() => {
+    const tr = document.querySelector(`tr[data-grupo="${tempId}"]`);
+    if(tr) tr.querySelector(".c-cantidad").focus();
+  }, 50);
+}
+
+function agregarItemAGrupoReq(grupoId){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  if(!grupo) return;
+  grupo.items.push({ id: "item_" + Date.now(), cantidad: "", unidad: "", descripcion: "", partida: "", observaciones: "", estado: "pendiente", area: "" });
+  renderRequerimientos();
+}
+
+// Guarda TODO el grupo (todos sus ítems juntos) — más simple y consistente que guardar uno por uno
+async function guardarGrupoCompletoReq(grupoId){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  if(!grupo) return false;
+
+  const pin = await pedirPin();
+  if(!pin) return false;
+
+  // Lee los valores actuales desde el DOM de cada fila de este grupo (por si el usuario los editó)
+  document.querySelectorAll(`tr[data-grupo="${grupoId}"]`).forEach(tr => {
+    const itemId = tr.dataset.item;
+    const item = grupo.items.find(it => it.id === itemId);
+    if(!item) return;
+    item.cantidad = tr.querySelector(".c-cantidad").value.trim();
+    item.unidad = tr.querySelector(".c-unidad").value.trim();
+    item.descripcion = tr.querySelector(".c-descripcion").value.trim();
+    item.partida = tr.querySelector(".c-partida").value.trim();
+    item.observaciones = tr.querySelector(".c-observaciones").value.trim();
+  });
+
+  try {
+    const esNuevo = grupo._nueva;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "guardarGrupoRequerimiento", pin, id: esNuevo ? null : grupoId, fecha: grupo.fecha, items: grupo.items })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    grupo.items = data.items;
+    if(esNuevo){ grupo.id = data.id; grupo._nueva = false; }
+    return true;
+  } catch (err) {
+    alert("No se pudo guardar: " + err.message);
+    return false;
+  }
+}
+
+async function autoguardarItemReq(grupoId, itemId){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  const item = grupo ? grupo.items.find(it => it.id === itemId) : null;
+  const tr = document.querySelector(`tr[data-grupo="${grupoId}"][data-item="${itemId}"]`);
+  if(!grupo || !item || !tr) return;
+
+  const cantidad = tr.querySelector(".c-cantidad").value.trim();
+  const descripcion = tr.querySelector(".c-descripcion").value.trim();
+  if(!cantidad && !descripcion) return; // fila todavía vacía
+
+  tr.style.transition = "background-color .3s";
+  tr.style.backgroundColor = "#EAF3FD";
+
+  const ok = await guardarGrupoCompletoReq(grupoId);
+  if(ok){
+    tr.style.backgroundColor = "#D6EAFB";
+    setTimeout(() => { tr.style.backgroundColor = ""; }, 900);
+    renderRequerimientos(); // por si el grupo era nuevo y ahora ya tiene id real
+  } else {
+    tr.style.backgroundColor = "#FBDCDC";
+  }
+}
+
+async function cambiarEstadoItemReq(grupoId, itemId, nuevoEstado){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  const item = grupo ? grupo.items.find(it => it.id === itemId) : null;
+  if(!grupo || !item) return;
+
+  if(nuevoEstado === "entregado"){
+    const respuesta = prompt("¿A qué área se entregó?", item.area || "");
+    if(!respuesta){ renderRequerimientos(); return; }
+    item.area = respuesta;
+  }
+  item.estado = nuevoEstado;
+
+  const ok = await guardarGrupoCompletoReq(grupoId);
+  renderRequerimientos();
+  if(!ok) pinSesion = "";
+}
+
+async function eliminarItemReq(grupoId, itemId){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  if(!grupo) return;
+
+  if(grupo.items.length <= 1){
+    eliminarGrupoReq(grupoId);
+    return;
+  }
+  if(!confirm("¿Quitar este ítem del requerimiento?")) return;
+
+  grupo.items = grupo.items.filter(it => it.id !== itemId);
+  const ok = await guardarGrupoCompletoReq(grupoId);
+  if(!ok) pinSesion = "";
+  renderRequerimientos();
+}
+
+async function eliminarGrupoReq(grupoId){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  if(grupo && grupo._nueva){ DATA_REQ = DATA_REQ.filter(g => g.id !== grupoId); renderRequerimientos(); return; }
+
+  if(!confirm("¿Quitar TODO este requerimiento (todos sus ítems)?\n\nEsto también manda la foto/PDF a la papelera de Drive.")) return;
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "eliminarGrupoRequerimiento", pin, id: grupoId })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+    DATA_REQ = DATA_REQ.filter(g => g.id !== grupoId);
+    renderRequerimientos();
+  } catch (err) {
+    alert("No se pudo eliminar: " + err.message);
+    pinSesion = "";
+  }
+}
+
+// ===================== RECORTE MANUAL DE FOTOS (Requerimientos + Almacén) =====================
+const CAMPOS_RECORTE = {
+  req: [
+    { key: "cantidad", label: "Cantidad" },
+    { key: "unidad", label: "Unidad" },
+    { key: "descripcion", label: "Descripción" },
+    { key: "partida", label: "Partida a ejecutar" },
+    { key: "observaciones", label: "Observaciones" }
+  ],
+  alm: [
+    { key: "codigo", label: "Código" },
+    { key: "cantidad", label: "Cantidad" },
+    { key: "unidad", label: "Unidad" },
+    { key: "descripcion", label: "Descripción" },
+    { key: "peso", label: "Peso" },
+    { key: "observaciones", label: "Observaciones" }
+  ]
+};
+let _recorte = null;
+
+async function abrirModalRecorte(tipo, grupoId, file){
+  const preview = await generarPreviewArchivo(file);
+  if(!preview){ alert("No se pudo generar una vista previa de este archivo."); return; }
+
+  const overlay = document.createElement("div");
+  overlay.className = "overlay-modal";
+  overlay.onclick = (e) => { if(e.target === overlay) overlay.remove(); };
+
+  overlay.innerHTML = `
+    <div class="modal-panel" style="max-width:1150px;">
+      <h3>✂️ Recortar y transcribir</h3>
+      <div class="archivo-nombre">${escapeHtml(file.name)} — toca la tijera ✂️ de una celda y luego dibuja un recuadro sobre ese dato en la foto</div>
+      <div class="modal-body">
+        <div class="modal-preview" style="position:relative;">
+          <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+            <button type="button" class="btn-secundario" onclick="ajustarZoomRecorte(-25)" style="width:38px;">➖</button>
+            <span id="porcentajeZoomRecorte" style="font-family:'IBM Plex Mono',monospace;font-size:12px;min-width:44px;text-align:center;">100%</span>
+            <button type="button" class="btn-secundario" onclick="ajustarZoomRecorte(25)" style="width:38px;">➕</button>
+          </div>
+          <div style="position:relative;touch-action:none;overflow:auto;max-height:66vh;border:1px solid var(--line);border-radius:8px;">
+            <img id="imgRecorteBase" src="${preview}" style="width:100%;display:block;user-select:none;-webkit-user-drag:none;transition:width .15s;">
+            <div id="cajaSeleccionRecorte" style="position:absolute;border:2px dashed var(--stamp-orange);background:rgba(232,89,12,.15);display:none;pointer-events:none;"></div>
+          </div>
+          <p style="font-size:11px;color:var(--ink-soft);margin-top:6px;">Acerca la imagen con ➕ para recortar con más precisión.</p>
+        </div>
+        <div class="modal-fields">
+          <div id="filasRecorteContenedor"></div>
+          <div class="modal-botones">
+            <button class="cancelar" onclick="this.closest('.overlay-modal').remove()">Cancelar</button>
+            <button class="confirmar" id="btnGuardarRecorte">✅ Guardar todo</button>
+          </div>
+          <div class="msg-form" id="msgRecorte"></div>
+        </div>
+      </div>
+    </div>`;
+
+  document.body.appendChild(overlay);
+  _recorte = { tipo, grupoId, file, campoActivo: null, filaActivaIndex: 0, totalFilas: 1, zoom: 100 };
+  renderCamposRecorte(tipo);
+
+  const img = document.getElementById("imgRecorteBase");
+  const caja = document.getElementById("cajaSeleccionRecorte");
+  let inicio = null;
+
+  function posRelativa(e){
+    const rect = img.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    return { x: Math.max(0, Math.min(x, rect.width)), y: Math.max(0, Math.min(y, rect.height)), rect };
+  }
+
+  img.addEventListener("pointerdown", (e) => {
+    if(!_recorte.campoActivo) return;
+    e.preventDefault();
+    inicio = posRelativa(e);
+    caja.style.left = inicio.x + "px"; caja.style.top = inicio.y + "px";
+    caja.style.width = "0px"; caja.style.height = "0px";
+    caja.style.display = "block";
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if(!inicio) return;
+    e.preventDefault();
+    const p = posRelativa(e);
+    const x = Math.min(inicio.x, p.x), y = Math.min(inicio.y, p.y);
+    caja.style.left = x + "px"; caja.style.top = y + "px";
+    caja.style.width = Math.abs(p.x - inicio.x) + "px";
+    caja.style.height = Math.abs(p.y - inicio.y) + "px";
+  });
+
+  window.addEventListener("pointerup", async (e) => {
+    if(!inicio) return;
+    const p = posRelativa(e);
+    const rect = img.getBoundingClientRect();
+    const x1 = Math.min(inicio.x, p.x), y1 = Math.min(inicio.y, p.y);
+    const x2 = Math.max(inicio.x, p.x), y2 = Math.max(inicio.y, p.y);
+    inicio = null;
+    caja.style.display = "none";
+    if((x2 - x1) < 8 || (y2 - y1) < 8) return;
+
+    // Congelamos AQUÍ mismo a qué campo/fila/tipo pertenece ESTE recorte —
+    // así, si el usuario cambia de tijera mientras este todavía está cargando,
+    // el resultado de este recorte no se mete en el campo nuevo por error.
+    const campoDeEsteRecorte = _recorte.campoActivo;
+    const filaInicialDeEsteRecorte = _recorte.filaActivaIndex;
+    const tipoDeEsteRecorte = _recorte.tipo;
+
+    const escalaX = img.naturalWidth / rect.width;
+    const escalaY = img.naturalHeight / rect.height;
+    const sx = x1 * escalaX, sy = y1 * escalaY, sw = (x2 - x1) * escalaX, sh = (y2 - y1) * escalaY;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = sw; canvas.height = sh;
+    canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    const targetInput = document.querySelector(`[data-fila="${filaInicialDeEsteRecorte}"][data-campo="${campoDeEsteRecorte}"]`);
+    if(targetInput){ targetInput.value = "🔍 leyendo..."; targetInput.disabled = true; }
+
+    try {
+      const base64 = canvas.toDataURL("image/png").split(",")[1];
+      const pin = await pedirPin();
+      if(!pin) throw new Error("Falta el PIN.");
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "leerTextoPlano", pin, archivoBase64: base64, mimeType: "image/png" })
+      });
+      const data = await res.json();
+      if(targetInput) targetInput.disabled = false;
+
+      if(!data.ok){
+        if(targetInput) targetInput.value = "";
+        alert("No se pudo leer ese recorte: " + (data.error || ""));
+        return;
+      }
+
+      // ¿El recorte trae más de un valor (abarcó varias filas de la tabla)?
+      const camposCortos = ["codigo", "cantidad", "unidad", "peso"];
+      let valores = String(data.texto || "").split("\n").map(s => s.trim()).filter(Boolean);
+      if(valores.length <= 1 && camposCortos.includes(campoDeEsteRecorte)){
+        const partes = String(data.texto || "").trim().split(/\s+/).filter(Boolean);
+        if(partes.length > 1) valores = partes;
+      }
+      if(valores.length === 0) valores = [""];
+
+      // Escribe cada valor en la celda correspondiente de ESTE campo (el que estaba activo
+      // cuando arrancó este recorte), creciendo la columna si hace falta.
+      valores.forEach((valor, i) => {
+        const filaDestino = filaInicialDeEsteRecorte + i;
+        asegurarFilaRecorte(filaDestino, tipoDeEsteRecorte);
+        const input = document.querySelector(`[data-fila="${filaDestino}"][data-campo="${campoDeEsteRecorte}"]`);
+        if(input) input.value = valor.replace(/\s+/g, " ").trim();
+      });
+
+      // Solo movemos el "ítem activo" visible si el usuario SIGUE en el mismo campo
+      // de cuando arrancó este recorte — si ya cambió de tijera, no le tocamos su posición nueva.
+      if(_recorte.campoActivo === campoDeEsteRecorte){
+        _recorte.filaActivaIndex = filaInicialDeEsteRecorte + valores.length;
+        document.getElementById("filaActivaRecorteLabel").textContent = _recorte.filaActivaIndex + 1;
+        actualizarResaltadoFilaActiva();
+      }
+
+      const msg = document.getElementById("msgRecorte");
+      msg.textContent = valores.length > 1
+        ? `Se detectaron ${valores.length} valores en "${campoDeEsteRecorte}" — repartidos desde el ítem ${filaInicialDeEsteRecorte + 1}.`
+        : `"${campoDeEsteRecorte}" (ítem ${filaInicialDeEsteRecorte + 1}) leído correctamente.`;
+      msg.className = "msg-form";
+    } catch (err) {
+      if(targetInput){ targetInput.disabled = false; targetInput.value = ""; }
+      alert("No se pudo leer ese recorte: " + err.message);
+    }
+  });
+
+  document.getElementById("btnGuardarRecorte").onclick = confirmarGuardarRecorte;
+}
+
+function ajustarZoomRecorte(delta){
+  _recorte.zoom = Math.max(50, Math.min(400, _recorte.zoom + delta));
+  document.getElementById("imgRecorteBase").style.width = _recorte.zoom + "%";
+  document.getElementById("porcentajeZoomRecorte").textContent = _recorte.zoom + "%";
+}
+
+function filaCeldaRecorteHTML(indice, campo){
+  return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);width:18px;flex-shrink:0;">${indice+1}.</span>
+    <input data-fila="${indice}" data-campo="${campo}" style="flex:1;min-width:0;">
+  </div>`;
+}
+
+function renderCamposRecorte(tipo){
+  const campos = CAMPOS_RECORTE[tipo];
+  const cont = document.getElementById("filasRecorteContenedor");
+  cont.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--paper-dim);padding:8px 10px;border-radius:8px;">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;">Ítem activo:</span>
+      <button type="button" onclick="moverFilaActivaRecorte(-1)" style="width:28px;height:28px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;">←</button>
+      <span id="filaActivaRecorteLabel" style="font-weight:700;min-width:20px;text-align:center;">1</span>
+      <button type="button" onclick="moverFilaActivaRecorte(1)" style="width:28px;height:28px;border-radius:6px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;">→</button>
+      <button type="button" class="btn-secundario" onclick="agregarItemRecorteGlobal()" style="margin-left:auto;">+ Nuevo ítem</button>
+    </div>
+    ${campos.map(c => `
+      <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label style="margin:0;">${c.label}</label>
+          <button type="button" onclick="activarTijeraCampo('${c.key}', this)" style="background:transparent;border:1.5px solid var(--stamp-orange);color:var(--stamp-orange);border-radius:5px;width:28px;height:26px;cursor:pointer;">✂️</button>
+        </div>
+        <div id="celdas-${c.key}">${filaCeldaRecorteHTML(0, c.key)}</div>
+      </div>`).join("")}`;
+  actualizarResaltadoFilaActiva();
+}
+
+function moverFilaActivaRecorte(delta){
+  _recorte.filaActivaIndex = Math.max(0, Math.min(_recorte.totalFilas - 1, _recorte.filaActivaIndex + delta));
+  document.getElementById("filaActivaRecorteLabel").textContent = _recorte.filaActivaIndex + 1;
+  actualizarResaltadoFilaActiva();
+}
+
+function actualizarResaltadoFilaActiva(){
+  document.querySelectorAll("#filasRecorteContenedor input").forEach(inp => {
+    inp.style.borderColor = (parseInt(inp.dataset.fila, 10) === _recorte.filaActivaIndex) ? "var(--stamp-orange)" : "var(--line)";
+    inp.style.borderWidth = (parseInt(inp.dataset.fila, 10) === _recorte.filaActivaIndex) ? "2px" : "1.5px";
+  });
+}
+
+// Agrega una celda más a CADA campo a la vez (mantiene todo alineado por ítem)
+function agregarItemRecorteGlobal(){
+  asegurarFilaRecorte(_recorte.totalFilas, _recorte.tipo);
+  _recorte.filaActivaIndex = _recorte.totalFilas - 1;
+  document.getElementById("filaActivaRecorteLabel").textContent = _recorte.filaActivaIndex + 1;
+  actualizarResaltadoFilaActiva();
+}
+
+// Asegura que exista la celda "indice" en TODOS los campos (sin borrar las que ya tenían datos)
+function asegurarFilaRecorte(indice, tipo){
+  const campos = CAMPOS_RECORTE[tipo];
+  while(_recorte.totalFilas <= indice){
+    const nuevoIndex = _recorte.totalFilas;
+    campos.forEach(c => {
+      const cont = document.getElementById("celdas-" + c.key);
+      if(cont) cont.insertAdjacentHTML("beforeend", filaCeldaRecorteHTML(nuevoIndex, c.key));
+    });
+    _recorte.totalFilas++;
+  }
+}
+
+function activarTijeraCampo(campo, btn){
+  if(_recorte.campoActivo !== campo){
+    _recorte.filaActivaIndex = 0; // nuevo campo: empieza siempre desde el ítem 1
+    document.getElementById("filaActivaRecorteLabel").textContent = "1";
+    actualizarResaltadoFilaActiva();
+  }
+  _recorte.campoActivo = campo;
+  document.querySelectorAll("#filasRecorteContenedor button[onclick^='activarTijeraCampo']").forEach(b => { b.style.background = "transparent"; b.style.color = "var(--stamp-orange)"; });
+  btn.style.background = "var(--stamp-orange)"; btn.style.color = "#fff";
+  const msg = document.getElementById("msgRecorte");
+  msg.textContent = `Dibuja un recuadro sobre "${campo}" — se llenará el ítem ${_recorte.filaActivaIndex + 1}, y avanza solo con cada recorte siguiente.`;
+  msg.className = "msg-form";
+}
+
+async function confirmarGuardarRecorte(){
+  const { tipo, grupoId, file } = _recorte;
+  const campos = CAMPOS_RECORTE[tipo];
+  const filas = [];
+  for(let i = 0; i < _recorte.totalFilas; i++){
+    const fila = {}; let tieneAlgo = false;
+    campos.forEach(c => {
+      const input = document.querySelector(`[data-fila="${i}"][data-campo="${c.key}"]`);
+      fila[c.key] = input ? input.value.trim() : "";
+      if(fila[c.key]) tieneAlgo = true;
+    });
+    if(tieneAlgo) filas.push(fila);
+  }
+
+  const msg = document.getElementById("msgRecorte");
+  if(filas.length === 0){ msg.textContent = "Completa al menos un ítem antes de guardar."; msg.className = "msg-form err"; return; }
+
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  const btn = document.getElementById("btnGuardarRecorte");
+  btn.disabled = true; btn.textContent = "Guardando...";
+
+  try {
+    const base64 = await archivoABase64(file);
+    const grupo = tipo === "req" ? DATA_REQ.find(g => g.id === grupoId) : DATA_ALM.find(g => g.id === grupoId);
+    const esNuevo = grupo ? grupo._nueva : true;
+    const accion = tipo === "req" ? "guardarGrupoRequerimiento" : "guardarGrupoAlmacen";
+
+    const body = {
+      accion, pin, id: esNuevo ? null : grupoId,
+      fecha: grupo ? grupo.fecha : isoADDMMYYYY(new Date().toISOString().split("T")[0]),
+      items: filas, archivoBase64: base64, mimeType: file.type || "application/pdf"
+    };
+    if(tipo === "alm") body.tipo = grupo ? grupo.tipo : "entrada";
+
+    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    if(grupo){ grupo.link = data.link; grupo.items = data.items; if(esNuevo){ grupo.id = data.id; grupo._nueva = false; } }
+
+    document.querySelector(".overlay-modal").remove();
+    if(tipo === "req") renderRequerimientos(); else renderAlmacen();
+  } catch (err) {
+    msg.textContent = "❌ " + err.message; msg.className = "msg-form err";
+    btn.disabled = false; btn.textContent = "✅ Guardar todo";
+  }
+}
+
+function adjuntarArchivoGrupoReq(grupoId){
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*,application/pdf";
+  input.onchange = () => { if(input.files[0]) abrirModalRecorte("req", grupoId, input.files[0]); };
+  input.click();
+}
+
+async function subirArchivoParaGrupoReq(grupoId, file){
+  const grupo = DATA_REQ.find(g => g.id === grupoId);
+  if(!grupo) return;
+
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  try {
+    const base64 = await archivoABase64(file);
+
+    let texto = "";
+    let errorOCR = "";
+    try {
+      const resOCR = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "leerTextoPlano", pin, archivoBase64: base64, mimeType: file.type || "application/pdf" })
+      });
+      const dataOCR = await resOCR.json();
+      if(dataOCR.ok) texto = dataOCR.texto || "";
+      else errorOCR = dataOCR.error || "Error desconocido leyendo el documento.";
+    } catch (e) { errorOCR = "Error de conexión al leer el documento: " + e.message; }
+
+    const filasDetectadas = detectarFilasDesdeTexto(texto, ["cantidad", "unidad", "descripcion", "partida", "observaciones"]);
+
+    if(filasDetectadas.length > 0){
+      grupo.items = filasDetectadas.map(f => ({
+        id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2),
+        cantidad: f.cantidad || "", unidad: f.unidad || "", descripcion: f.descripcion || "",
+        partida: f.partida || "", observaciones: f.observaciones || "", estado: "pendiente", area: ""
+      }));
+    } else if(texto){
+      // No se pudo separar en columnas — dejamos el texto leído (ya recortado del encabezado)
+      // directamente en la Descripción del primer ítem del grupo, visible ahí mismo.
+      const textoRecortado = recortarDesdeEncabezadoTabla(texto).trim() || texto.trim();
+      if(grupo.items.length === 0) grupo.items.push({ id: "item_" + Date.now(), cantidad: "", unidad: "", descripcion: "", partida: "", observaciones: "", estado: "pendiente", area: "" });
+      if(!grupo.items[0].descripcion) grupo.items[0].descripcion = textoRecortado.substring(0, 800);
+    }
+
+    const esNuevo = grupo._nueva;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "guardarGrupoRequerimiento", pin, id: esNuevo ? null : grupoId, fecha: grupo.fecha, items: grupo.items, archivoBase64: base64, mimeType: file.type || "application/pdf" })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    grupo.link = data.link;
+    grupo.items = data.items;
+    if(esNuevo){ grupo.id = data.id; grupo._nueva = false; }
+
+    if(errorOCR){
+      alert("⚠️ No se pudo leer el documento con OCR:\n\n" + errorOCR + "\n\nEl archivo sí quedó adjuntado — completa las celdas a mano.");
+    } else if(filasDetectadas.length === 0 && texto){
+      alert("No pude separar el detalle en columnas — dejé el texto leído completo en la Descripción del primer ítem, para que lo repartas a mano entre las celdas que corresponda.");
+    } else if(filasDetectadas.length > 0){
+      alert(`Se detectaron ${filasDetectadas.length} ítems en el documento — revísalos y corrige lo que haga falta.`);
+    }
+
+    renderRequerimientos();
+  } catch (err) {
+    alert("No se pudo subir el archivo: " + err.message);
+  }
+}
+
+// ===================== MÓDULO: ALMACÉN =====================
+let DATA_ALM = []; // array de GRUPOS (guías/facturas), cada uno con .items[]
+let filtroTipoAlm = null;
+
+async function cargarAlmacen(){
+  const cont = document.getElementById("contenidoAlmacen");
+  cont.innerHTML = `<div class="estado">Cargando...</div>`;
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "leerAlmacen" })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+    DATA_ALM = data.items;
+    renderAlmacen();
+  } catch (err) {
+    cont.innerHTML = `<div class="estado error">No se pudo cargar: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderAlmacen(){
+  const cont = document.getElementById("contenidoAlmacen");
+  const contarGrupos = (t) => DATA_ALM.filter(g => g.tipo === t).length;
+
+  let cuerpo = "";
+  if(filtroTipoAlm === null) cuerpo = renderStockAlmacen();
+  else if(filtroTipoAlm === "salida") cuerpo = renderFormularioSalidaAlmacen() + renderTablaMovimientosAlm("salida");
+  else cuerpo = renderTablaMovimientosAlm("entrada");
+
+  cont.innerHTML = `
+    <div class="chips" style="margin-bottom:14px;">
+      <div class="chip ${filtroTipoAlm===null?'on':''}" onclick="filtrarAlm(null)">📊 Stock (Todos)</div>
+      <div class="chip ${filtroTipoAlm==='entrada'?'on':''}" onclick="filtrarAlm('entrada')">Entradas (${contarGrupos('entrada')})</div>
+      <div class="chip ${filtroTipoAlm==='salida'?'on':''}" onclick="filtrarAlm('salida')">Salidas (${contarGrupos('salida')})</div>
+    </div>
+    ${cuerpo}`;
+
+  if(filtroTipoAlm === "salida"){
+    const input = document.getElementById("buscadorProductoSalida");
+    if(input) input.addEventListener("input", () => renderResultadosProductoSalida(input.value.trim()));
+  }
+}
+
+// Junta todos los ítems de Entradas y Salidas por producto (código, o descripción si no hay código)
+// y calcula cuánto queda de cada uno.
+function calcularStockAlmacen(){
+  const mapa = {};
+  DATA_ALM.forEach(grupo => {
+    grupo.items.forEach(item => {
+      const clave = (item.codigo && item.codigo.trim()) || (item.descripcion || "").trim().toUpperCase();
+      if(!clave) return;
+      if(!mapa[clave]){
+        mapa[clave] = { codigo: item.codigo || "", descripcion: item.descripcion || "", unidad: item.unidad || "", entradas: 0, salidas: 0 };
+      }
+      if(!mapa[clave].descripcion && item.descripcion) mapa[clave].descripcion = item.descripcion;
+      if(!mapa[clave].unidad && item.unidad) mapa[clave].unidad = item.unidad;
+      const cantidad = parseFloat(String(item.cantidad || "0").replace(",", ".")) || 0;
+      if(grupo.tipo === "entrada") mapa[clave].entradas += cantidad;
+      else mapa[clave].salidas += cantidad;
+    });
+  });
+  return Object.keys(mapa).map(clave => {
+    const p = mapa[clave];
+    return { clave, ...p, stock: Math.round((p.entradas - p.salidas) * 100) / 100 };
+  }).sort((a, b) => a.descripcion.localeCompare(b.descripcion));
+}
+
+function renderStockAlmacen(){
+  const stock = calcularStockAlmacen();
+  if(stock.length === 0){
+    return `<div class="modal-aviso">Todavía no hay movimientos registrados — agrega una Entrada primero.</div>`;
+  }
+  return `
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr>
+          <th style="width:90px;">CÓDIGO</th>
+          <th>DESCRIPCIÓN</th>
+          <th style="width:70px;">UND</th>
+          <th style="width:100px;">ENTRADAS</th>
+          <th style="width:100px;">SALIDAS</th>
+          <th style="width:110px;">STOCK ACTUAL</th>
+        </tr></thead>
+        <tbody>
+          ${stock.map(p => `
+            <tr>
+              <td style="text-align:center;font-family:'IBM Plex Mono',monospace;">${escapeHtml(p.codigo)}</td>
+              <td>${escapeHtml(p.descripcion)}</td>
+              <td style="text-align:center;">${escapeHtml(p.unidad)}</td>
+              <td style="text-align:center;color:var(--cat-supervision);">${p.entradas ? p.entradas : ""}</td>
+              <td style="text-align:center;color:var(--stamp-orange);">${p.salidas ? p.salidas : ""}</td>
+              <td style="text-align:center;font-weight:700;font-size:15px;${p.stock<=0?'color:var(--stamp-error);':''}">${p.stock ? p.stock : (p.stock === 0 ? "0" : "")}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;">📊 El stock se calcula solo con las Entradas y Salidas que ya registraste — no se guarda aparte, siempre se recalcula al momento.</p>`;
+}
+
+function renderFormularioSalidaAlmacen(){
+  return `
+    <div style="border:1.5px solid var(--ink); border-radius:10px; padding:14px; margin-bottom:16px; background:var(--paper-dim);">
+      <div style="font-weight:700; margin-bottom:8px;">📤 Registrar nueva salida</div>
+      <label>Busca el producto por código o descripción</label>
+      <input type="text" id="buscadorProductoSalida" placeholder="Ej: 11866 o CEMENTO" autocomplete="off">
+      <div id="resultadosProductoSalida" style="margin-top:8px;"></div>
+    </div>`;
+}
+
+function renderResultadosProductoSalida(termino){
+  const cont = document.getElementById("resultadosProductoSalida");
+  if(!cont) return;
+  const stock = calcularStockAlmacen();
+
+  if(!termino){
+    cont.innerHTML = `<div class="modal-aviso">Escribe para buscar entre los productos que ya tienen entradas registradas.</div>`;
+    return;
+  }
+
+  const t = termino.toUpperCase();
+  const encontrados = stock.filter(p => p.codigo.toUpperCase().includes(t) || p.descripcion.toUpperCase().includes(t)).slice(0, 20);
+
+  if(encontrados.length === 0){
+    cont.innerHTML = `<div class="modal-aviso">No se encontró ningún producto con "${escapeHtml(termino)}".</div>`;
+    return;
+  }
+
+  cont.innerHTML = encontrados.map(p => `
+    <div class="resultado-busqueda" style="grid-template-columns:1fr auto;">
+      <span>
+        <b>${escapeHtml(p.descripcion) || escapeHtml(p.codigo)}</b><br>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);">Código: ${escapeHtml(p.codigo) || "—"} · Quedan: <b style="${p.stock<=0?'color:var(--stamp-error);':''}">${p.stock} ${escapeHtml(p.unidad)}</b></span>
+      </span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input type="text" id="cantSalida_${p.clave.replace(/[^a-zA-Z0-9]/g,'_')}" placeholder="Cant." style="width:70px;">
+        <button class="btn-secundario" onclick="registrarSalidaRapida('${p.clave.replace(/'/g,"\\'")}')">Registrar</button>
+      </div>
+    </div>`).join("");
+}
+
+async function registrarSalidaRapida(clave){
+  const stock = calcularStockAlmacen();
+  const producto = stock.find(p => p.clave === clave);
+  if(!producto) return;
+
+  const inputCant = document.getElementById("cantSalida_" + clave.replace(/[^a-zA-Z0-9]/g, "_"));
+  const cantidad = inputCant ? inputCant.value.trim() : "";
+  if(!cantidad || isNaN(parseFloat(cantidad.replace(",", ".")))){
+    alert("Escribe una cantidad válida.");
+    return;
+  }
+  if(parseFloat(cantidad.replace(",", ".")) > producto.stock){
+    if(!confirm(`Solo quedan ${producto.stock} ${producto.unidad} en stock. ¿De todas formas quieres registrar una salida de ${cantidad}?`)) return;
+  }
+
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  try {
+    const body = {
+      accion: "guardarGrupoAlmacen", pin, id: null,
+      fecha: isoADDMMYYYY(new Date().toISOString().split("T")[0]),
+      tipo: "salida",
+      items: [{ codigo: producto.codigo, cantidad, unidad: producto.unidad, descripcion: producto.descripcion, peso: "", observaciones: "" }]
+    };
+    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    DATA_ALM.push({ id: data.id, fecha: body.fecha, tipo: "salida", link: data.link || "", items: data.items });
+    renderAlmacen();
+  } catch (err) {
+    alert("No se pudo registrar la salida: " + err.message);
+    pinSesion = "";
+  }
+}
+
+function renderTablaMovimientosAlm(tipoFiltro){
+  const grupos = DATA_ALM.filter(g => g.tipo === tipoFiltro);
+  let filasHtml = "";
+  grupos.forEach(grupo => {
+    const color = grupo.tipo === "entrada" ? "var(--cat-supervision)" : "var(--stamp-orange)";
+    filasHtml += `<tr>
+      <td colspan="8" style="background:var(--paper-dim);padding:8px 12px;">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;">
+          <b style="color:${color};">${grupo.tipo === "entrada" ? "📥 ENTRADA" : "📤 SALIDA"}</b>
+          <span>${escapeHtml(grupo.fecha)}</span>
+          ${grupo.link
+            ? `<a href="${grupo.link}" target="_blank" rel="noopener">📄 Ver documento</a>`
+            : `<button type="button" onclick="adjuntarArchivoGrupoAlm('${grupo.id}')" style="background:transparent;border:1.5px solid var(--ink-soft);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--ink-soft);">📎 Adjuntar foto/PDF</button>`}
+          <button type="button" class="btn-secundario" onclick="agregarItemAGrupoAlm('${grupo.id}')" style="padding:4px 10px;">+ Ítem</button>
+          <button type="button" onclick="cambiarTipoGrupoAlm('${grupo.id}')" style="background:transparent;border:1.5px solid ${color};color:${color};border-radius:6px;padding:3px 8px;cursor:pointer;">🔁 Cambiar a ${grupo.tipo==='entrada'?'Salida':'Entrada'}</button>
+          <button type="button" onclick="eliminarGrupoAlm('${grupo.id}')" style="background:transparent;border:1.5px solid var(--stamp-error);color:var(--stamp-error);border-radius:6px;padding:3px 8px;cursor:pointer;">✕ Quitar grupo</button>
+        </div>
+      </td>
+    </tr>`;
+    grupo.items.forEach((item, i) => { filasHtml += filaItemAlmHTML(grupo.id, item, i + 1); });
+  });
+
+  const botonAgregar = tipoFiltro === "entrada"
+    ? `<button class="btn-secundario" style="margin-top:12px;" onclick="agregarGrupoAlmVacio('entrada')">+ Nueva entrada</button>`
+    : `<button class="btn-secundario" style="margin-top:12px;" onclick="agregarGrupoAlmVacio('salida')">+ Salida manual (sin descontar stock)</button>`;
+
+  return `
+    <div class="grid-wrap">
+      <table class="grid">
+        <thead><tr>
+          <th style="width:44px;">ITEM</th>
+          <th style="width:80px;">CÓDIGO</th>
+          <th style="width:90px;">CANTIDAD</th>
+          <th style="width:70px;">UND</th>
+          <th>DESCRIPCIÓN</th>
+          <th style="width:80px;">PESO</th>
+          <th style="width:150px;">OBSERVACIONES</th>
+          <th style="width:34px;"></th>
+        </tr></thead>
+        <tbody id="cuerpoGridAlm">${filasHtml || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--ink-soft);">Sin movimientos ${tipoFiltro==='entrada'?'de entrada':'de salida'} todavía.</td></tr>`}</tbody>
+      </table>
+    </div>
+    ${botonAgregar}
+    <p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;">💾 Cada celda se guarda sola al tocar fuera de ella. Todos los ítems de una misma guía quedan agrupados juntos.</p>`;
+}
+
+function filtrarAlm(tipo){
+  filtroTipoAlm = tipo;
+  renderAlmacen();
+}
+
+function filaItemAlmHTML(grupoId, item, numeroItem){
+  return `<tr data-grupo="${grupoId}" data-item="${item.id}">
+    <td style="text-align:center;font-weight:700;font-family:'IBM Plex Mono',monospace;">${String(numeroItem).padStart(2,"0")}</td>
+    <td><input class="c-codigo" value="${escapeAtributo(item.codigo||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><input class="c-cantidad" value="${escapeAtributo(item.cantidad||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><input class="c-unidad" value="${escapeAtributo(item.unidad||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><input class="c-descripcion" value="${escapeAtributo(item.descripcion||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><input class="c-peso" value="${escapeAtributo(item.peso||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><input class="c-observaciones" value="${escapeAtributo(item.observaciones||"")}" onblur="autoguardarItemAlm('${grupoId}','${item.id}')"></td>
+    <td><button class="btn-fila borrar" onclick="eliminarItemAlm('${grupoId}','${item.id}')" title="Quitar ítem">✕</button></td>
+  </tr>`;
+}
+
+function agregarGrupoAlmVacio(tipo){
+  const tempId = "nuevo_" + Date.now();
+  DATA_ALM.push({
+    id: tempId, _nueva: true,
+    fecha: isoADDMMYYYY(new Date().toISOString().split("T")[0]),
+    tipo: tipo || "entrada", link: "",
+    items: [{ id: "item_" + Date.now(), codigo: "", cantidad: "", unidad: "", descripcion: "", peso: "", observaciones: "" }]
+  });
+  renderAlmacen();
+  setTimeout(() => {
+    const tr = document.querySelector(`tr[data-grupo="${tempId}"]`);
+    if(tr) tr.querySelector(".c-cantidad").focus();
+  }, 50);
+}
+
+function agregarItemAGrupoAlm(grupoId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(!grupo) return;
+  grupo.items.push({ id: "item_" + Date.now(), codigo: "", cantidad: "", unidad: "", descripcion: "", peso: "", observaciones: "" });
+  renderAlmacen();
+}
+
+async function guardarGrupoCompletoAlm(grupoId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(!grupo) return false;
+
+  const pin = await pedirPin();
+  if(!pin) return false;
+
+  document.querySelectorAll(`tr[data-grupo="${grupoId}"]`).forEach(tr => {
+    const itemId = tr.dataset.item;
+    const item = grupo.items.find(it => it.id === itemId);
+    if(!item) return;
+    item.codigo = tr.querySelector(".c-codigo").value.trim();
+    item.cantidad = tr.querySelector(".c-cantidad").value.trim();
+    item.unidad = tr.querySelector(".c-unidad").value.trim();
+    item.descripcion = tr.querySelector(".c-descripcion").value.trim();
+    item.peso = tr.querySelector(".c-peso").value.trim();
+    item.observaciones = tr.querySelector(".c-observaciones").value.trim();
+  });
+
+  try {
+    const esNuevo = grupo._nueva;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "guardarGrupoAlmacen", pin, id: esNuevo ? null : grupoId, fecha: grupo.fecha, tipo: grupo.tipo, items: grupo.items })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    grupo.items = data.items;
+    if(esNuevo){ grupo.id = data.id; grupo._nueva = false; }
+    return true;
+  } catch (err) {
+    alert("No se pudo guardar: " + err.message);
+    return false;
+  }
+}
+
+async function autoguardarItemAlm(grupoId, itemId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  const item = grupo ? grupo.items.find(it => it.id === itemId) : null;
+  const tr = document.querySelector(`tr[data-grupo="${grupoId}"][data-item="${itemId}"]`);
+  if(!grupo || !item || !tr) return;
+
+  const cantidad = tr.querySelector(".c-cantidad").value.trim();
+  const descripcion = tr.querySelector(".c-descripcion").value.trim();
+  if(!cantidad && !descripcion) return;
+
+  tr.style.transition = "background-color .3s";
+  tr.style.backgroundColor = "#EAF3FD";
+
+  const ok = await guardarGrupoCompletoAlm(grupoId);
+  if(ok){
+    tr.style.backgroundColor = "#D6EAFB";
+    setTimeout(() => { tr.style.backgroundColor = ""; }, 900);
+    renderAlmacen();
+  } else {
+    tr.style.backgroundColor = "#FBDCDC";
+  }
+}
+
+async function cambiarTipoGrupoAlm(grupoId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(!grupo) return;
+  grupo.tipo = grupo.tipo === "entrada" ? "salida" : "entrada";
+  const ok = await guardarGrupoCompletoAlm(grupoId);
+  if(!ok) pinSesion = "";
+  renderAlmacen();
+}
+
+async function eliminarItemAlm(grupoId, itemId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(!grupo) return;
+
+  if(grupo.items.length <= 1){
+    eliminarGrupoAlm(grupoId);
+    return;
+  }
+  if(!confirm("¿Quitar este ítem del movimiento?")) return;
+
+  grupo.items = grupo.items.filter(it => it.id !== itemId);
+  const ok = await guardarGrupoCompletoAlm(grupoId);
+  if(!ok) pinSesion = "";
+  renderAlmacen();
+}
+
+async function eliminarGrupoAlm(grupoId){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(grupo && grupo._nueva){ DATA_ALM = DATA_ALM.filter(g => g.id !== grupoId); renderAlmacen(); return; }
+
+  if(!confirm("¿Quitar TODO este movimiento (todos sus ítems)?\n\nEsto también manda la foto/PDF a la papelera de Drive.")) return;
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "eliminarGrupoAlmacen", pin, id: grupoId })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+    DATA_ALM = DATA_ALM.filter(g => g.id !== grupoId);
+    renderAlmacen();
+  } catch (err) {
+    alert("No se pudo eliminar: " + err.message);
+    pinSesion = "";
+  }
+}
+
+function adjuntarArchivoGrupoAlm(grupoId){
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*,application/pdf";
+  input.onchange = () => { if(input.files[0]) abrirModalRecorte("alm", grupoId, input.files[0]); };
+  input.click();
+}
+
+async function subirArchivoParaGrupoAlm(grupoId, file){
+  const grupo = DATA_ALM.find(g => g.id === grupoId);
+  if(!grupo) return;
+
+  const pin = await pedirPin();
+  if(!pin) return;
+
+  try {
+    const base64 = await archivoABase64(file);
+
+    let texto = "";
+    let errorOCR = "";
+    try {
+      const resOCR = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ accion: "leerTextoPlano", pin, archivoBase64: base64, mimeType: file.type || "application/pdf" })
+      });
+      const dataOCR = await resOCR.json();
+      if(dataOCR.ok) texto = dataOCR.texto || "";
+      else errorOCR = dataOCR.error || "Error desconocido leyendo el documento.";
+    } catch (e) { errorOCR = "Error de conexión al leer el documento: " + e.message; }
+
+    const filasDetectadas = detectarFilasDesdeTexto(texto, ["codigo", "cantidad", "unidad", "descripcion", "peso"]);
+
+    if(filasDetectadas.length > 0){
+      grupo.items = filasDetectadas.map(f => ({
+        id: "item_" + Date.now() + "_" + Math.random().toString(36).slice(2),
+        codigo: f.codigo || "", cantidad: f.cantidad || "", unidad: f.unidad || "",
+        descripcion: f.descripcion || "", peso: f.peso || "", observaciones: ""
+      }));
+    } else if(texto){
+      const textoRecortado = recortarDesdeEncabezadoTabla(texto).trim() || texto.trim();
+      if(grupo.items.length === 0) grupo.items.push({ id: "item_" + Date.now(), codigo: "", cantidad: "", unidad: "", descripcion: "", peso: "", observaciones: "" });
+      if(!grupo.items[0].descripcion) grupo.items[0].descripcion = textoRecortado.substring(0, 800);
+    }
+
+    const esNuevo = grupo._nueva;
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "guardarGrupoAlmacen", pin, id: esNuevo ? null : grupoId, fecha: grupo.fecha, tipo: grupo.tipo, items: grupo.items, archivoBase64: base64, mimeType: file.type || "application/pdf" })
+    });
+    const data = await res.json();
+    if(!data.ok) throw new Error(data.error || "Error desconocido");
+
+    grupo.link = data.link;
+    grupo.items = data.items;
+    if(esNuevo){ grupo.id = data.id; grupo._nueva = false; }
+
+    if(errorOCR){
+      alert("⚠️ No se pudo leer el documento con OCR:\n\n" + errorOCR + "\n\nEl archivo sí quedó adjuntado — completa las celdas a mano.");
+    } else if(filasDetectadas.length === 0 && texto){
+      alert("No pude separar el detalle en columnas — dejé el texto leído completo en la Descripción del primer ítem, para que lo repartas a mano entre las celdas que corresponda.");
+    } else if(filasDetectadas.length > 0){
+      alert(`Se detectaron ${filasDetectadas.length} ítems en el documento — revísalos y corrige lo que haga falta.`);
+    }
+
+    renderAlmacen();
+  } catch (err) {
+    alert("No se pudo subir el archivo: " + err.message);
+  }
+}
+
+// ===================== NAVEGACIÓN ENTRE MÓDULOS =====================
+let datosCartasCargados = false;
+let datosReqCargados = false;
+let datosAlmCargados = false;
+
+function irAModulo(nombre){
+  document.getElementById("pantallaInicio").style.display = "none";
+  document.getElementById("moduloCartas").style.display = "none";
+  document.getElementById("moduloAlmacen").style.display = "none";
+  document.getElementById("moduloRequerimientos").style.display = "none";
+
+  if(nombre === "cartas"){
+    document.getElementById("moduloCartas").style.display = "block";
+    if(!datosCartasCargados){ datosCartasCargados = true; cargarDatos(); }
+  } else if(nombre === "almacen"){
+    document.getElementById("moduloAlmacen").style.display = "block";
+    if(!datosAlmCargados){ datosAlmCargados = true; cargarAlmacen(); }
+  } else if(nombre === "requerimientos"){
+    document.getElementById("moduloRequerimientos").style.display = "block";
+    if(!datosReqCargados){ datosReqCargados = true; cargarRequerimientos(); }
+  }
+  window.scrollTo(0, 0);
+}
+
+function volverInicio(){
+  document.getElementById("moduloCartas").style.display = "none";
+  document.getElementById("moduloAlmacen").style.display = "none";
+  document.getElementById("moduloRequerimientos").style.display = "none";
+  document.getElementById("pantallaInicio").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+</script>
+</body>
+</html>
