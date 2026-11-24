@@ -16,7 +16,10 @@
 <style>
   :root{
     --paper:#FFFFFF;
-    --paper-dim:#EAF3FD;
+    --fondo:#EDF1F7;          /* el lienzo, ya no blanco puro */
+    --paper-dim:#E3EDFA;
+    --borde-fuerte:#C2D2E6;
+    --texto-suave:#43607F;
     --ink:#0A3C8B;
     --ink-soft:#1360B9;
     --stamp-orange:#238DF0;
@@ -26,14 +29,14 @@
     --line:#D7E6FA;
     --card:#FFFFFF;
     --cat-municipalidad:#0A3C8B;
-    --cat-supervision:#0E8F82;
-    --cat-otros:#B8860B;
+    --cat-supervision:#0B7A6E;
+    --cat-otros:#96680A;
     --cat-emitida:#7C3AED;
   }
   *{box-sizing:border-box;}
   body{
     margin:0;
-    background:var(--paper);
+    background:var(--fondo);
     color:var(--ink);
     font-family:'Inter',sans-serif;
     -webkit-tap-highlight-color:transparent;
@@ -75,8 +78,9 @@
   .searchwrap{
     position:sticky; top:66px; z-index:19;
     background:var(--paper);
-    padding:12px 16px 8px 16px;
-    border-bottom:1px solid var(--line);
+    padding:12px 16px 10px 16px;
+    border-bottom:2px solid var(--borde-fuerte);
+    box-shadow:0 2px 8px rgba(10,60,139,.06);
   }
   #buscador{
     width:100%; padding:13px 14px;
@@ -91,30 +95,67 @@
   .chip{
     flex:0 0 auto;
     font-family:'IBM Plex Mono',monospace;
-    font-size:11.5px; font-weight:600;
-    padding:6px 12px; border-radius:20px;
-    border:1.5px solid var(--ink-soft);
-    color:var(--ink-soft);
-    cursor:pointer; background:transparent;
+    font-size:12px; font-weight:600;
+    padding:7px 14px; border-radius:20px;
+    border:1.5px solid var(--borde-fuerte);
+    color:var(--texto-suave);
+    cursor:pointer; background:var(--paper);
+    transition:.12s;
   }
+  .chip:hover{ border-color:var(--ink-soft); color:var(--ink); }
   .chip.on{
     background:var(--ink); color:var(--paper); border-color:var(--ink);
+    box-shadow:0 2px 6px rgba(10,60,139,.25);
+  }
+
+  /* ---- Ambito de busqueda: en que campo se busca ---- */
+  .ambitos{ margin-top:10px; }
+  .chip-ambito{
+    flex:0 0 auto;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:12.5px; font-weight:600;
+    padding:7px 15px; border-radius:8px;
+    border:1.5px solid var(--borde-fuerte);
+    color:var(--texto-suave); background:var(--paper);
+    cursor:pointer; white-space:nowrap; transition:.12s;
+  }
+  .chip-ambito:hover{ border-color:var(--stamp-teal); }
+  .chip-ambito.on{
+    background:var(--stamp-teal); color:#fff; border-color:var(--stamp-teal);
+  }
+  #rangoFechas{
+    display:flex; gap:10px; align-items:flex-end; margin-top:10px; flex-wrap:wrap;
+  }
+  #rangoFechas .campo{ display:flex; flex-direction:column; gap:3px; }
+  #rangoFechas label{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--texto-suave);
+  }
+  #rangoFechas input{
+    padding:9px 10px; font-size:14px; font-family:'Inter',sans-serif;
+    border:1.5px solid var(--borde-fuerte); border-radius:8px; background:var(--paper);
   }
   main{ padding:14px 16px 60px 16px; max-width:820px; margin:0 auto; }
   .count{
     font-family:'IBM Plex Mono',monospace;
-    font-size:12px; color:var(--ink-soft); margin:4px 2px 14px 2px;
+    font-size:12.5px; font-weight:600; color:var(--texto-suave);
+    margin:4px 2px 14px 2px;
   }
   .card{
     background:var(--card);
-    border:1px solid var(--line);
+    border:1px solid var(--borde-fuerte);
+    border-left:5px solid var(--ink-soft);
     border-radius:12px;
     padding:14px 16px;
     margin-bottom:12px;
     position:relative;
     overflow:hidden;
+    box-shadow:0 1px 3px rgba(10,60,139,.07);
     transition:transform .15s ease, background-color .15s ease, box-shadow .15s ease;
   }
+  .card.c-municipalidad{ border-left-color:var(--cat-municipalidad); }
+  .card.c-supervision  { border-left-color:var(--cat-supervision); }
+  .card.c-otros        { border-left-color:var(--cat-otros); }
+  .card.c-emitida      { border-left-color:var(--cat-emitida); }
   .card:hover{
     transform:scale(1.015);
     background:var(--paper-dim);
@@ -134,22 +175,20 @@
     font-family:'IBM Plex Mono',monospace;
     font-size:12px; color:var(--ink-soft);
   }
-  .asunto{ font-size:14.5px; line-height:1.4; margin:4px 0 8px 0; }
+  .asunto{ font-size:15px; line-height:1.45; margin:6px 0 9px 0; font-weight:500; }
   .stamp{
     position:absolute; top:10px; right:12px;
     font-family:'Space Grotesk',sans-serif;
-    font-size:9.5px; font-weight:700; letter-spacing:.5px;
+    font-size:10px; font-weight:700; letter-spacing:.6px;
     text-transform:uppercase;
-    padding:4px 8px; border-radius:5px;
-    transform:rotate(4deg);
+    padding:4px 9px; border-radius:5px;
     border:1.5px solid currentColor;
-    background:var(--paper);
-    opacity:.9;
+    color:#fff;
   }
-  .stamp.municipalidad{ color:var(--cat-municipalidad); border-color:var(--cat-municipalidad); }
-  .stamp.supervision{ color:var(--cat-supervision); border-color:var(--cat-supervision); }
-  .stamp.otros{ color:var(--cat-otros); border-color:var(--cat-otros); }
-  .stamp.emitida{ color:var(--cat-emitida); border-color:var(--cat-emitida); }
+  .stamp.municipalidad{ background:var(--cat-municipalidad); border-color:var(--cat-municipalidad); }
+  .stamp.supervision{ background:var(--cat-supervision); border-color:var(--cat-supervision); }
+  .stamp.otros{ background:var(--cat-otros); border-color:var(--cat-otros); }
+  .stamp.emitida{ background:var(--cat-emitida); border-color:var(--cat-emitida); }
 
   /* ---- Badges de estado (aprobado/rechazado/observado/pendiente) ---- */
   .badge-estado{
@@ -398,6 +437,20 @@
     <div class="chip" data-serie="MANT">Mantenimiento</div>
     <div class="chip" data-serie="OBRA">Obra</div>
   </div>
+
+  <div class="chips ambitos" id="ambitos">
+    <div class="chip-ambito on" data-ambito="todo">Todo</div>
+    <div class="chip-ambito" data-ambito="numero">N° Carta</div>
+    <div class="chip-ambito" data-ambito="asunto">Asunto</div>
+    <div class="chip-ambito" data-ambito="entidad">Entidad</div>
+    <div class="chip-ambito" data-ambito="fecha">Fechas</div>
+  </div>
+
+  <div id="rangoFechas" style="display:none;">
+    <div class="campo"><label>DESDE</label><input type="date" id="fDesde"></div>
+    <div class="campo"><label>HASTA</label><input type="date" id="fHasta"></div>
+    <button class="chip" onclick="limpiarRangoFechas()" style="padding:9px 14px;">Limpiar</button>
+  </div>
 </div>
 
 <main id="main">
@@ -442,6 +495,7 @@ let DATA = { emitidas: [], recibidas: [] };
 let currentTab = "recibidas";
 let entidadFiltro = null;
 let serieFiltro = null;   // MANT | OBRA | null (todas)
+let ambitoBusqueda = "todo";   // todo | numero | asunto | entidad | fecha
 let tipoFormulario = "recibida";
 let panelDesbloqueado = false;
 let pinSesion = "";
@@ -478,6 +532,7 @@ document.querySelectorAll(".tab").forEach(t => {
     document.getElementById("chipsRecibidas").style.display = currentTab === "recibidas" ? "flex" : "none";
     document.getElementById("chipsEmitidas").style.display = (currentTab === "emitidas" || currentTab === "consultas") ? "flex" : "none";
     document.querySelector(".searchwrap").style.display = currentTab === "editar" ? "none" : "block";
+    document.getElementById("ambitos").style.display = currentTab === "editar" ? "none" : "flex";
     document.getElementById("main").style.maxWidth = currentTab === "editar" ? "1400px" : "820px";
     render();
     setTimeout(actualizarBotonScroll, 50);
@@ -510,6 +565,71 @@ document.querySelectorAll("#chipsEmitidas .chip").forEach(c => {
 
 document.getElementById("buscador").addEventListener("input", render);
 
+document.querySelectorAll(".chip-ambito").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll(".chip-ambito").forEach(x => x.classList.remove("on"));
+    c.classList.add("on");
+    ambitoBusqueda = c.dataset.ambito;
+
+    const buscador = document.getElementById("buscador");
+    const esFecha = ambitoBusqueda === "fecha";
+    buscador.style.display = esFecha ? "none" : "block";
+    document.getElementById("rangoFechas").style.display = esFecha ? "flex" : "none";
+
+    buscador.placeholder = {
+      todo:    "Buscar por N\u00b0, asunto, fecha, entidad...",
+      numero:  "Escribe solo el n\u00famero de carta. Ej: 22",
+      asunto:  "Escribe una palabra del asunto. Ej: conformidad",
+      entidad: "Escribe la entidad o su c\u00f3digo. Ej: UEI"
+    }[ambitoBusqueda] || buscador.placeholder;
+
+    if(!esFecha) buscador.focus();
+    render();
+  });
+});
+
+["fDesde", "fHasta"].forEach(id =>
+  document.getElementById(id).addEventListener("change", render));
+
+function limpiarRangoFechas(){
+  document.getElementById("fDesde").value = "";
+  document.getElementById("fHasta").value = "";
+  render();
+}
+
+// Una carta entra en el rango si su fecha cae entre las dos puntas. Si solo
+// pusiste una de las dos, la otra queda abierta.
+function enRangoDeFechas(item){
+  const desde = document.getElementById("fDesde").value;
+  const hasta = document.getElementById("fHasta").value;
+  if(!desde && !hasta) return true;
+
+  const f = fechaAValor(item.fecha);
+  if(!f) return false;
+  if(desde && f < fechaDesdeISO(desde).getTime()) return false;
+  if(hasta && f > fechaDesdeISO(hasta).getTime() + 86399000) return false;
+  return true;
+}
+
+// Busca SOLO en el campo elegido. Con "N\u00b0 Carta" escribir 22 ya no trae
+// las cartas del dia 22 ni los asuntos que mencionan 22.
+function coincideBusqueda(item, termino){
+  if(ambitoBusqueda === "fecha") return true;
+  if(!termino) return true;
+  const t = termino.toUpperCase().trim();
+
+  if(ambitoBusqueda === "numero"){
+    const n = String(item.numero || "").toUpperCase();
+    return n === t || n === String(parseInt(t, 10));
+  }
+  if(ambitoBusqueda === "asunto")  return String(item.asunto || "").toUpperCase().includes(t);
+  if(ambitoBusqueda === "entidad") {
+    return [item.entidad, item.codigoDe].some(c => String(c || "").toUpperCase().includes(t));
+  }
+  return [item.numero, item.fecha, item.asunto, item.entidad, item.codigoDe]
+    .some(c => String(c || "").toUpperCase().includes(t));
+}
+
 function textoCoincide(campos, termino){
   if(!termino) return true;
   const t = termino.toUpperCase();
@@ -528,8 +648,7 @@ function render(){
 
 function renderLista(lista, termino, main, tipo){
   let filtrada = lista.filter(item => {
-    const campos = [item.numero, item.fecha, item.asunto, item.entidad || "", item.codigoDe || ""];
-    const coincideTexto = textoCoincide(campos, termino);
+    const coincideTexto = coincideBusqueda(item, termino) && enRangoDeFechas(item);
 
     let coincideEntidad = true;
     if(tipo === "recibida" && entidadFiltro){
@@ -561,7 +680,7 @@ function renderLista(lista, termino, main, tipo){
         : cod === "UEI" ? "ENTIDAD UNJBG" : cod === "SUP" ? "SUPERVISIÓN" : "OTRO";
 
       html += `
-        <div class="card">
+        <div class="card c-${stampClass}">
           <span class="stamp ${stampClass}">${stampText}</span>
           <div class="card-top">
             ${puntoEstado(item, tipo)}
@@ -976,8 +1095,11 @@ function renderConsultas(termino, main){
   claves.forEach((num, idx) => {
     const c = dict[num];
     const todos = [c.emitida, ...c.seguimientos];
+    if(!todos.some(i => enRangoDeFechas(i))) return;
     const campos = todos.flatMap(i => [i.numero, i.fecha, i.asunto, i.entidad || ""]);
-    if(!textoCoincide(["CONSULTA " + num, ...campos], termino)) return;
+    if(ambitoBusqueda === "numero"){
+      if(termino && !todos.some(i => coincideBusqueda(i, termino))) return;
+    } else if(!textoCoincide(["CONSULTA " + num, ...campos], termino)) return;
     visibles++;
     const color = paleta[idx % paleta.length];
     const estadoGeneral = estadoGeneralConsulta(c);
@@ -1116,9 +1238,16 @@ function mensajeVacio(termino, entidadFiltro){
   return `<div class="estado">
     Sin resultados ${detalle.length ? detalle.join(" y ") : ""}.<br>
     <span style="font-size:12px">(Sí hay ${totalCargado} cartas cargadas en total — solo no coinciden con esto)</span><br>
-    <button onclick="document.getElementById('buscador').value='';entidadFiltro=null;serieFiltro=null;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));render();"
+    <button onclick="limpiarTodosLosFiltros();"
       style="margin-top:10px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;">✕ Limpiar búsqueda y filtros</button>
   </div>`;
+}
+
+function limpiarTodosLosFiltros(){
+  document.getElementById("buscador").value = "";
+  entidadFiltro = null; serieFiltro = null;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+  limpiarRangoFechas();
 }
 
 function escapeHtml(str){
