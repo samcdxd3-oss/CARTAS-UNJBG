@@ -32,6 +32,8 @@
     --cat-supervision:#0B7A6E;
     --cat-otros:#96680A;
     --cat-emitida:#7C3AED;
+    --cat-mant:#7C3AED;       /* mantenimiento: violeta */
+    --cat-obra:#C2410C;       /* obra: terracota, para no confundirla */
   }
   *{box-sizing:border-box;}
   body{
@@ -64,16 +66,19 @@
   }
   .tab{
     flex:0 0 auto;
-    padding:10px 14px 12px 14px;
+    padding:10px 16px 11px 16px;
     font-family:'Space Grotesk',sans-serif;
     font-size:13px; font-weight:600;
-    color:#B9C2CE;
-    border-bottom:3px solid transparent;
+    color:#C3D3E8;
+    border-radius:10px 10px 0 0;
     cursor:pointer; white-space:nowrap;
+    transition:.12s;
   }
+  .tab:hover{ background:rgba(255,255,255,.12); color:#fff; }
   .tab.active{
-    color:#fff;
-    border-bottom:3px solid var(--stamp-orange);
+    background:var(--paper);
+    color:var(--ink);
+    font-weight:700;
   }
   .searchwrap{
     position:sticky; top:66px; z-index:19;
@@ -107,6 +112,19 @@
     background:var(--ink); color:var(--paper); border-color:var(--ink);
     box-shadow:0 2px 6px rgba(10,60,139,.25);
   }
+
+  /* ---- Cada filtro con el color de su etiqueta, para reconocerlo sin leer ---- */
+  .chip[data-tono]{ color:var(--tono); border-color:var(--tono); }
+  .chip[data-tono]:hover{ background:color-mix(in srgb, var(--tono) 10%, #fff); }
+  .chip[data-tono].on{
+    background:var(--tono); color:#fff; border-color:var(--tono);
+    box-shadow:0 2px 6px color-mix(in srgb, var(--tono) 45%, transparent);
+  }
+  .chip[data-ent="UEI"]    { --tono:var(--cat-municipalidad); }
+  .chip[data-ent="SUP"]    { --tono:var(--cat-supervision); }
+  .chip[data-ent="OTROS"]  { --tono:var(--cat-otros); }
+  .chip[data-serie="MANT"] { --tono:var(--cat-mant); }
+  .chip[data-serie="OBRA"] { --tono:var(--cat-obra); }
 
   /* ---- Ambito de busqueda: en que campo se busca ---- */
   .ambitos{ margin-top:10px; }
@@ -156,6 +174,8 @@
   .card.c-supervision  { border-left-color:var(--cat-supervision); }
   .card.c-otros        { border-left-color:var(--cat-otros); }
   .card.c-emitida      { border-left-color:var(--cat-emitida); }
+  .card.c-mant         { border-left-color:var(--cat-mant); }
+  .card.c-obra         { border-left-color:var(--cat-obra); }
   .card:hover{
     transform:scale(1.015);
     background:var(--paper-dim);
@@ -189,6 +209,8 @@
   .stamp.supervision{ background:var(--cat-supervision); border-color:var(--cat-supervision); }
   .stamp.otros{ background:var(--cat-otros); border-color:var(--cat-otros); }
   .stamp.emitida{ background:var(--cat-emitida); border-color:var(--cat-emitida); }
+  .stamp.mant{ background:var(--cat-mant); border-color:var(--cat-mant); }
+  .stamp.obra{ background:var(--cat-obra); border-color:var(--cat-obra); }
 
   /* ---- Badges de estado (aprobado/rechazado/observado/pendiente) ---- */
   .badge-estado{
@@ -429,13 +451,13 @@
 <div class="searchwrap">
   <input id="buscador" type="text" placeholder="Buscar por N°, asunto, fecha, entidad..." autocomplete="off">
   <div class="chips" id="chipsRecibidas">
-    <div class="chip" data-ent="UEI">Entidad UNJBG</div>
-    <div class="chip" data-ent="SUP">Supervisión</div>
-    <div class="chip" data-ent="OTROS">Otros</div>
+    <div class="chip" data-tono data-ent="UEI">Entidad UNJBG</div>
+    <div class="chip" data-tono data-ent="SUP">Supervisión</div>
+    <div class="chip" data-tono data-ent="OTROS">Otros</div>
   </div>
   <div class="chips" id="chipsEmitidas" style="display:none;">
-    <div class="chip" data-serie="MANT">Mantenimiento</div>
-    <div class="chip" data-serie="OBRA">Obra</div>
+    <div class="chip" data-tono data-serie="MANT">Mantenimiento</div>
+    <div class="chip" data-tono data-serie="OBRA">Obra</div>
   </div>
 
   <div class="chips ambitos" id="ambitos">
@@ -673,8 +695,9 @@ function renderLista(lista, termino, main, tipo){
   } else {
     filtrada.forEach(item => {
       const cod = codigoEntidadDe(item);
-      const stampClass = tipo === "emitida" ? "emitida" :
-        cod === "UEI" ? "municipalidad" : cod === "SUP" ? "supervision" : "otros";
+      const stampClass = tipo === "emitida"
+        ? (item.serie === "OBRA" ? "obra" : "mant")
+        : cod === "UEI" ? "municipalidad" : cod === "SUP" ? "supervision" : "otros";
       const stampText = tipo === "emitida"
         ? (item.serie === "OBRA" ? "OBRA" : "MANTENIM.")
         : cod === "UEI" ? "ENTIDAD UNJBG" : cod === "SUP" ? "SUPERVISIÓN" : "OTRO";
@@ -760,8 +783,9 @@ function construirConsultas(serie){
 function badgeEntidad(it){
   const estilo = "position:static;transform:none;display:inline-block;margin-left:8px;";
   if(it._tipo === "emitida"){
-    const txt = it.serie === "OBRA" ? "OBRA" : "MANTENIM.";
-    return `<span class="stamp emitida" style="${estilo}">${txt}</span>`;
+    const esObra = it.serie === "OBRA";
+    return `<span class="stamp ${esObra ? "obra" : "mant"}" style="${estilo}">` +
+           `${esObra ? "OBRA" : "MANTENIM."}</span>`;
   }
   const cod = codigoEntidadDe(it);
   if(cod === "UEI") return `<span class="stamp municipalidad" style="${estilo}">ENTIDAD UNJBG</span>`;
