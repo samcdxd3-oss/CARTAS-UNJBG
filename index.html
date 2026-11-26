@@ -686,7 +686,15 @@ function renderLista(lista, termino, main, tipo){
 
   // Orden por fecha REAL (no por cómo esté guardado en el Sheet) — así una carta
   // reciente nunca se "pierde" entre cartas más viejas.
-  filtrada.sort((a, b) => fechaAValor(b.fecha) - fechaAValor(a.fecha));
+  // Mas reciente primero. Cuando dos cartas son del MISMO dia (pasa seguido:
+  // se despachan varias juntas), desempata el N° mas alto, que es la ultima
+  // que saliste. Sin esto quedaban 28, 29, 30 — en el orden de la hoja.
+  filtrada.sort((a, b) => {
+    const dif = fechaAValor(b.fecha) - fechaAValor(a.fecha);
+    if (dif !== 0) return dif;
+    return (parseInt(soloNumero(b.numero), 10) || 0) -
+           (parseInt(soloNumero(a.numero), 10) || 0);
+  });
 
   let html = `<div class="count">${filtrada.length} carta${filtrada.length===1?"":"s"} encontrada${filtrada.length===1?"":"s"}</div>`;
 
