@@ -120,8 +120,8 @@
     background:var(--tono); color:#fff; border-color:var(--tono);
     box-shadow:0 2px 6px color-mix(in srgb, var(--tono) 45%, transparent);
   }
-  .chip[data-ent="UEI"]    { --tono:var(--cat-municipalidad); }
-  .chip[data-ent="SUP"]    { --tono:var(--cat-supervision); }
+  .chip[data-ent="VIAL"]   { --tono:var(--cat-mant); }
+  .chip[data-ent="TITAN"]  { --tono:var(--cat-obra); }
   .chip[data-ent="OTROS"]  { --tono:var(--cat-otros); }
   .chip[data-serie="MANT"] { --tono:var(--cat-mant); }
   .chip[data-serie="OBRA"] { --tono:var(--cat-obra); }
@@ -451,8 +451,8 @@
 <div class="searchwrap">
   <input id="buscador" type="text" placeholder="Buscar por N°, asunto, fecha, entidad..." autocomplete="off">
   <div class="chips" id="chipsRecibidas">
-    <div class="chip" data-tono data-ent="UEI">Entidad UNJBG</div>
-    <div class="chip" data-tono data-ent="SUP">Supervisión</div>
+    <div class="chip" data-tono data-ent="VIAL">C. Vial Los Granados</div>
+    <div class="chip" data-tono data-ent="TITAN">C. Titán</div>
     <div class="chip" data-tono data-ent="OTROS">Otros</div>
   </div>
   <div class="chips" id="chipsEmitidas" style="display:none;">
@@ -674,8 +674,10 @@ function renderLista(lista, termino, main, tipo){
 
     let coincideEntidad = true;
     if(tipo === "recibida" && entidadFiltro){
-      const cod = codigoEntidadDe(item);
-      coincideEntidad = (entidadFiltro === "OTROS") ? (cod === "OTRO") : (cod === entidadFiltro);
+      const proy = item.serie || codigoEntidadDe(item);
+      coincideEntidad = (entidadFiltro === "OTROS")
+        ? (proy !== "VIAL" && proy !== "TITAN")
+        : (proy === entidadFiltro);
     }
 
     let coincideSerie = true;
@@ -702,13 +704,11 @@ function renderLista(lista, termino, main, tipo){
     html += mensajeVacio(termino, entidadFiltro);
   } else {
     filtrada.forEach(item => {
-      const cod = codigoEntidadDe(item);
-      const stampClass = tipo === "emitida"
-        ? (item.serie === "OBRA" ? "obra" : "mant")
-        : cod === "UEI" ? "municipalidad" : cod === "SUP" ? "supervision" : "otros";
-      const stampText = tipo === "emitida"
-        ? (item.serie === "OBRA" ? "OBRA" : "MANTENIM.")
-        : cod === "UEI" ? "ENTIDAD UNJBG" : cod === "SUP" ? "SUPERVISIÓN" : "OTRO";
+      // El color dice de que obra es; la pestaña ya dice si entra o sale.
+      const proy = item.serie || codigoEntidadDe(item);
+      const stampClass = proy === "TITAN" ? "obra" : proy === "VIAL" ? "mant" : "otros";
+      const stampText  = proy === "TITAN" ? "C. TITÁN"
+                       : proy === "VIAL"  ? "C. VIAL" : "OTRO";
 
       html += `
         <div class="card c-${stampClass}">
@@ -790,15 +790,10 @@ function construirConsultas(serie){
 
 function badgeEntidad(it){
   const estilo = "position:static;transform:none;display:inline-block;margin-left:8px;";
-  if(it._tipo === "emitida"){
-    const esObra = it.serie === "OBRA";
-    return `<span class="stamp ${esObra ? "obra" : "mant"}" style="${estilo}">` +
-           `${esObra ? "OBRA" : "MANTENIM."}</span>`;
-  }
-  const cod = codigoEntidadDe(it);
-  if(cod === "UEI") return `<span class="stamp municipalidad" style="${estilo}">ENTIDAD UNJBG</span>`;
-  if(cod === "SUP") return `<span class="stamp supervision" style="${estilo}">SUPERVISIÓN</span>`;
-  return `<span class="stamp otros" style="${estilo}">OTRO</span>`;
+  const proy = it.serie || codigoEntidadDe(it);
+  const clase = proy === "TITAN" ? "obra" : proy === "VIAL" ? "mant" : "otros";
+  const texto = proy === "TITAN" ? "C. TITÁN" : proy === "VIAL" ? "C. VIAL" : "OTRO";
+  return `<span class="stamp ${clase}" style="${estilo}">${texto}</span>`;
 }
 
 // ---- NUEVO: badges, punto de color y notas de estado/plazo ----
@@ -809,14 +804,19 @@ function badgeEntidad(it){
 // Reduce una carta a un codigo corto y comparable. Se mira PRIMERO la columna
 // "codigoDe" (UEI-DIGA-UNJBG, etc.), que es la fuente confiable; el nombre largo
 // de la entidad es solo el respaldo.
+// A que consorcio pertenece una carta: VIAL (mantenimiento) o TITAN (obra).
+// Las recibidas de los dos llevan el mismo codigo UEI/DIGA/UNJBG, asi que el
+// codigo no sirve para separarlas: manda el campo "serie", que sale de a quien
+// va dirigida. El texto queda solo como respaldo para cartas viejas.
 function codigoEntidadDe(item){
+  if(typeof item === "object" && item && item.serie) return item.serie;
+
   const s = (typeof item === "object" && item)
-    ? String(item.codigoDe || item.entidad || "").toUpperCase()
+    ? String(item.para || item.codigoDe || item.entidad || "").toUpperCase()
     : String(item || "").toUpperCase();
-  if(s.includes("UEI") || s.includes("DIGA")) return "UEI";
-  if(s.includes("SUPERVIS")) return "SUP";
-  if(s.includes("CVLG")) return "MANT";
-  if(s.includes("CT-UNJBG") || s.includes("CT/UNJBG")) return "OBRA";
+  if(s.includes("VIAL LOS GRANADOS") || s.includes("CVLG")) return "VIAL";
+  if(s.includes("TITAN")) return "TITAN";
+  if(s.includes("CT-UNJBG") || s.includes("CT/UNJBG")) return "TITAN";
   return "OTRO";
 }
 
@@ -1176,8 +1176,8 @@ function abrirRelacionadosManual(item){
           <label>Lee las Referencias en la carta (izquierda) y busca aquí cada número</label>
           <input type="text" id="buscadorRelacionados" placeholder="Ej: 324" autocomplete="off">
           <div class="chips" style="margin:10px 0;">
-            <div class="chip" data-ent-rel="UEI" onclick="toggleChipRelacionados('UEI', this)">Entidad UNJBG</div>
-            <div class="chip" data-ent-rel="SUP" onclick="toggleChipRelacionados('SUP', this)">Supervisión</div>
+            <div class="chip" data-ent-rel="VIAL" onclick="toggleChipRelacionados('VIAL', this)">C. Vial</div>
+            <div class="chip" data-ent-rel="TITAN" onclick="toggleChipRelacionados('TITAN', this)">C. Titán</div>
             <div class="chip" data-ent-rel="EMITIDAS" onclick="toggleChipRelacionados('EMITIDAS', this)">Emitidas</div>
           </div>
           <div id="resultadosRelacionados" style="margin-top:8px;"></div>
@@ -1263,9 +1263,9 @@ function mensajeVacio(termino, entidadFiltro){
 
   let detalle = [];
   if(termino) detalle.push(`buscando "<b>${escapeHtml(termino)}</b>"`);
-  const nombresFiltro = { OTROS: "Otros", UEI: "Entidad UNJBG", SUP: "Supervisión" };
+  const nombresFiltro = { OTROS: "Otros", VIAL: "C. Vial Los Granados", TITAN: "C. Titán" };
   if(entidadFiltro) detalle.push(`con el filtro "<b>${nombresFiltro[entidadFiltro] || entidadFiltro}</b>" activo`);
-  if(serieFiltro) detalle.push(`en la serie "<b>${serieFiltro === "OBRA" ? "Obra" : "Mantenimiento"}</b>"`);
+  if(serieFiltro) detalle.push(`en "<b>${serieFiltro === "OBRA" ? "Obra (Titán)" : "Mantenimiento (Vial)"}</b>"`);
 
   return `<div class="estado">
     Sin resultados ${detalle.length ? detalle.join(" y ") : ""}.<br>
@@ -1353,8 +1353,10 @@ function renderFormulario(main){
   // que usan autoguardarFila/eliminarFilaExistente para ubicar la fila verdadera.
   if(tipoFormulario === "recibida" && entidadFiltroPanel){
     pares = pares.filter(p => {
-      const cod = codigoEntidadDe(p.f);
-      return entidadFiltroPanel === "OTROS" ? (cod === "OTRO") : (cod === entidadFiltroPanel);
+      const proy = p.f.serie || codigoEntidadDe(p.f);
+      return entidadFiltroPanel === "OTROS"
+        ? (proy !== "VIAL" && proy !== "TITAN")
+        : (proy === entidadFiltroPanel);
     });
   }
 
@@ -1378,8 +1380,8 @@ function renderFormulario(main){
 
     ${tipoFormulario === 'recibida' ? `
     <div class="chips" style="margin:0 0 10px 0;">
-      <div class="chip ${entidadFiltroPanel==='UEI'?'on':''}" onclick="filtrarEntidadPanel('UEI')">Entidad UNJBG</div>
-      <div class="chip ${entidadFiltroPanel==='SUP'?'on':''}" onclick="filtrarEntidadPanel('SUP')">Supervisión</div>
+      <div class="chip ${entidadFiltroPanel==='VIAL'?'on':''}" onclick="filtrarEntidadPanel('VIAL')">C. Vial</div>
+      <div class="chip ${entidadFiltroPanel==='TITAN'?'on':''}" onclick="filtrarEntidadPanel('TITAN')">C. Titán</div>
       <div class="chip ${entidadFiltroPanel==='OTROS'?'on':''}" onclick="filtrarEntidadPanel('OTROS')">Otros</div>
     </div>` : ''}
 
@@ -1726,6 +1728,15 @@ function abrirModalRevision(file, parsed, textoLeido, errorServidor, imagenPrevi
             </select>
           </div>
 
+          <div id="mWrapPara" style="${tipo==='emitida'?'display:none':''}">
+            <label>Dirigida a (consorcio) — esto decide en qué obra se archiva</label>
+            <select id="mPara">
+              <option value="CONSORCIO VIAL LOS GRANADOS">C. Vial Los Granados (mantenimiento)</option>
+              <option value="CONSORCIO TITAN">C. Titán (obra)</option>
+              <option value="">Otro / no corresponde</option>
+            </select>
+          </div>
+
           <div id="mWrapCodigo" style="${tipo==='emitida'?'display:none':''}">
             <label>Código (columna B)</label>
             <input type="text" id="mCodigo" placeholder="Ej: GDTI - GM - MDCN - T">
@@ -1842,6 +1853,7 @@ function cambiarTipoModal(tipo){
   document.getElementById("mWrapCodigo").style.display = tipo === "emitida" ? "none" : "block";
   document.getElementById("mWrapInforme").style.display = tipo === "emitida" ? "block" : "none";
   document.getElementById("mWrapSerie").style.display = tipo === "emitida" ? "block" : "none";
+  document.getElementById("mWrapPara").style.display = tipo === "emitida" ? "none" : "block";
 }
 
 function cerrarModalRevision(){
@@ -1892,6 +1904,7 @@ async function confirmarGuardarModal(){
       body.serie = document.getElementById("mSerie").value;
     } else {
       body.codigoDe = document.getElementById("mCodigo").value.trim();
+      body.para = document.getElementById("mPara").value;
     }
     body.plazo = document.getElementById("mPlazo").value.trim();
     body.plazoDias = document.getElementById("mPlazoDias").value.trim();
