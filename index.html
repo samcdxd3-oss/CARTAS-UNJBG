@@ -123,8 +123,8 @@
   .chip[data-ent="VIAL"]   { --tono:var(--cat-mant); }
   .chip[data-ent="TITAN"]  { --tono:var(--cat-obra); }
   .chip[data-ent="OTROS"]  { --tono:var(--cat-otros); }
-  .chip[data-serie="MANT"] { --tono:var(--cat-mant); }
-  .chip[data-serie="OBRA"] { --tono:var(--cat-obra); }
+  .chip[data-serie="VIAL"]  { --tono:var(--cat-mant); }
+  .chip[data-serie="TITAN"] { --tono:var(--cat-obra); }
 
   /* ---- Ambito de busqueda: en que campo se busca ---- */
   .ambitos{ margin-top:10px; }
@@ -456,8 +456,8 @@
     <div class="chip" data-tono data-ent="OTROS">Otros</div>
   </div>
   <div class="chips" id="chipsEmitidas" style="display:none;">
-    <div class="chip" data-tono data-serie="MANT">Mantenimiento</div>
-    <div class="chip" data-tono data-serie="OBRA">Obra</div>
+    <div class="chip" data-tono data-serie="VIAL">C. Vial Los Granados</div>
+    <div class="chip" data-tono data-serie="TITAN">C. Titán</div>
   </div>
 
   <div class="chips ambitos" id="ambitos">
@@ -516,7 +516,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbz7CnxKs4Pc6fLOaOwqLyn5
 let DATA = { emitidas: [], recibidas: [] };
 let currentTab = "recibidas";
 let entidadFiltro = null;
-let serieFiltro = null;   // MANT | OBRA | null (todas)
+let serieFiltro = null;   // VIAL | TITAN | null (las dos obras)
 let ambitoBusqueda = "todo";   // todo | numero | asunto | entidad | fecha
 let tipoFormulario = "recibida";
 let panelDesbloqueado = false;
@@ -1265,7 +1265,7 @@ function mensajeVacio(termino, entidadFiltro){
   if(termino) detalle.push(`buscando "<b>${escapeHtml(termino)}</b>"`);
   const nombresFiltro = { OTROS: "Otros", VIAL: "C. Vial Los Granados", TITAN: "C. Titán" };
   if(entidadFiltro) detalle.push(`con el filtro "<b>${nombresFiltro[entidadFiltro] || entidadFiltro}</b>" activo`);
-  if(serieFiltro) detalle.push(`en "<b>${serieFiltro === "OBRA" ? "Obra (Titán)" : "Mantenimiento (Vial)"}</b>"`);
+  if(serieFiltro) detalle.push(`en "<b>${serieFiltro === "TITAN" ? "C. Titán" : "C. Vial Los Granados"}</b>"`);
 
   return `<div class="estado">
     Sin resultados ${detalle.length ? detalle.join(" y ") : ""}.<br>
@@ -1593,10 +1593,10 @@ function parsearNombreArchivo(nombreOriginal){
   let tipo = "recibida", serie = "", entidad = "", codigoDe = codigo;
 
   if(cod.includes("CVLG")){
-    tipo = "emitida"; serie = "MANT"; codigoDe = "";
+    tipo = "emitida"; serie = "VIAL"; codigoDe = "";
     entidad = "UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN";
   } else if(cod.includes("CT-UNJBG")){
-    tipo = "emitida"; serie = "OBRA"; codigoDe = "";
+    tipo = "emitida"; serie = "TITAN"; codigoDe = "";
     entidad = "UNIVERSIDAD NACIONAL JORGE BASADRE GROHMANN";
   } else if(cod.includes("UEI") || cod.includes("DIGA")){
     tipo = "recibida"; codigoDe = "UEI-DIGA-UNJBG";
@@ -1712,10 +1712,10 @@ function abrirModalRevision(file, parsed, textoLeido, errorServidor, imagenPrevi
           <textarea id="mAsunto" rows="3">${escapeHtml(parsed && parsed.asunto || "")}</textarea>
 
           <div id="mWrapSerie" style="${tipo==='emitida'?'':'display:none'}">
-            <label>Serie de la carta emitida</label>
+            <label>¿De qué consorcio sale esta carta?</label>
             <select id="mSerie">
-              <option value="MANT" ${(parsed&&parsed.serie)==='OBRA'?'':'selected'}>Mantenimiento (UNJBG/CVLG/EHP)</option>
-              <option value="OBRA" ${(parsed&&parsed.serie)==='OBRA'?'selected':''}>Obra (CT/UNJBG/TACNA)</option>
+              <option value="VIAL" ${(parsed&&parsed.serie)==='TITAN'?'':'selected'}>C. Vial Los Granados (UNJBG/CVLG/EHP)</option>
+              <option value="TITAN" ${(parsed&&parsed.serie)==='TITAN'?'selected':''}>C. Titán (CT/UNJBG/TACNA)</option>
             </select>
           </div>
 
