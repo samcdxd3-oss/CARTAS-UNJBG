@@ -125,6 +125,11 @@
   .chip[data-ent="OTROS"]  { --tono:var(--cat-otros); }
   .chip[data-serie="VIAL"]  { --tono:var(--cat-mant); }
   .chip[data-serie="TITAN"] { --tono:var(--cat-obra); }
+  /* Segundo eje: de quien viene la carta. Gris azulado para no competir con
+     los colores de consorcio, que son los que mandan la lectura. */
+  .chip[data-rem]            { --tono:#475569; }
+  .chip[data-rem="OTROS"]    { --tono:var(--cat-otros); }
+  .chip[data-rem="SIN"]      { --tono:#B91C1C; }
 
   /* ---- Ambito de busqueda: en que campo se busca ---- */
   .ambitos{ margin-top:10px; }
@@ -453,7 +458,12 @@
   <div class="chips" id="chipsRecibidas">
     <div class="chip" data-tono data-ent="VIAL">C. Vial Los Granados</div>
     <div class="chip" data-tono data-ent="TITAN">C. Titán</div>
-    <div class="chip" data-tono data-ent="OTROS">Otros</div>
+    <div class="chip" data-tono data-ent="SINASIGNAR">Sin asignar</div>
+  </div>
+  <div class="chips" id="chipsRemitente">
+    <div class="chip" data-tono data-rem="ENTIDAD">Entidad UNJBG</div>
+    <div class="chip" data-tono data-rem="SUPERVISION">Supervisión</div>
+    <div class="chip" data-tono data-rem="OTROS">Otros</div>
   </div>
   <div class="chips" id="chipsEmitidas" style="display:none;">
     <div class="chip" data-tono data-serie="VIAL">C. Vial Los Granados</div>
@@ -516,6 +526,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbz7CnxKs4Pc6fLOaOwqLyn5
 let DATA = { emitidas: [], recibidas: [] };
 let currentTab = "recibidas";
 let entidadFiltro = null;
+let remitenteFiltro = null;
 let serieFiltro = null;   // VIAL | TITAN | null (las dos obras)
 let ambitoBusqueda = "todo";   // todo | numero | asunto | entidad | fecha
 let tipoFormulario = "recibida";
@@ -553,6 +564,7 @@ document.querySelectorAll(".tab").forEach(t => {
     currentTab = t.dataset.tab;
     document.getElementById("chipsRecibidas").style.display = currentTab === "recibidas" ? "flex" : "none";
     document.getElementById("chipsEmitidas").style.display = (currentTab === "emitidas" || currentTab === "consultas") ? "flex" : "none";
+    document.getElementById("chipsRemitente").style.display = (currentTab === "recibidas") ? "flex" : "none";
     document.querySelector(".searchwrap").style.display = currentTab === "editar" ? "none" : "block";
     document.getElementById("ambitos").style.display = currentTab === "editar" ? "none" : "flex";
     document.getElementById("main").style.maxWidth = currentTab === "editar" ? "1400px" : "820px";
@@ -568,6 +580,18 @@ document.querySelectorAll("#chipsRecibidas .chip").forEach(c => {
     else {
       document.querySelectorAll("#chipsRecibidas .chip").forEach(x => x.classList.remove("on"));
       entidadFiltro = val; c.classList.add("on");
+    }
+    render();
+  });
+});
+
+document.querySelectorAll("#chipsRemitente .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    const val = c.dataset.rem;
+    if (remitenteFiltro === val) { remitenteFiltro = null; c.classList.remove("on"); }
+    else {
+      document.querySelectorAll("#chipsRemitente .chip").forEach(x => x.classList.remove("on"));
+      remitenteFiltro = val; c.classList.add("on");
     }
     render();
   });
@@ -675,9 +699,12 @@ function renderLista(lista, termino, main, tipo){
     let coincideEntidad = true;
     if(tipo === "recibida" && entidadFiltro){
       const proy = item.serie || codigoEntidadDe(item);
-      coincideEntidad = (entidadFiltro === "OTROS")
+      coincideEntidad = (entidadFiltro === "SINASIGNAR")
         ? (proy !== "VIAL" && proy !== "TITAN")
         : (proy === entidadFiltro);
+    }
+    if(tipo === "recibida" && remitenteFiltro){
+      coincideEntidad = coincideEntidad && (remitenteDe(item) === remitenteFiltro);
     }
 
     let coincideSerie = true;
@@ -808,6 +835,16 @@ function badgeEntidad(it){
 // Las recibidas de los dos llevan el mismo codigo UEI/DIGA/UNJBG, asi que el
 // codigo no sirve para separarlas: manda el campo "serie", que sale de a quien
 // va dirigida. El texto queda solo como respaldo para cartas viejas.
+// De quien viene la carta. Es un eje distinto al consorcio: la supervision y
+// los terceros le escriben a los dos, asi que "C. Titan" y "Supervision" se
+// combinan en vez de excluirse.
+function remitenteDe(item){
+  const s = String((item && (item.entidad || item.codigoDe)) || "").toUpperCase();
+  if(s.includes("JORGE BASADRE") || s.includes("UEI") || s.includes("DIGA")) return "ENTIDAD";
+  if(s.includes("SUPERVIS")) return "SUPERVISION";
+  return "OTROS";
+}
+
 function codigoEntidadDe(item){
   if(typeof item === "object" && item && item.serie) return item.serie;
 
@@ -1263,7 +1300,8 @@ function mensajeVacio(termino, entidadFiltro){
 
   let detalle = [];
   if(termino) detalle.push(`buscando "<b>${escapeHtml(termino)}</b>"`);
-  const nombresFiltro = { OTROS: "Otros", VIAL: "C. Vial Los Granados", TITAN: "C. Titán" };
+  const nombresFiltro = { OTROS: "Otros", SINASIGNAR: "Sin asignar",
+                          VIAL: "C. Vial Los Granados", TITAN: "C. Titán" };
   if(entidadFiltro) detalle.push(`con el filtro "<b>${nombresFiltro[entidadFiltro] || entidadFiltro}</b>" activo`);
   if(serieFiltro) detalle.push(`en "<b>${serieFiltro === "TITAN" ? "C. Titán" : "C. Vial Los Granados"}</b>"`);
 
@@ -1277,7 +1315,7 @@ function mensajeVacio(termino, entidadFiltro){
 
 function limpiarTodosLosFiltros(){
   document.getElementById("buscador").value = "";
-  entidadFiltro = null; serieFiltro = null;
+  entidadFiltro = null; serieFiltro = null; remitenteFiltro = null;
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
   limpiarRangoFechas();
 }
@@ -1354,7 +1392,7 @@ function renderFormulario(main){
   if(tipoFormulario === "recibida" && entidadFiltroPanel){
     pares = pares.filter(p => {
       const proy = p.f.serie || codigoEntidadDe(p.f);
-      return entidadFiltroPanel === "OTROS"
+      return entidadFiltroPanel === "SINASIGNAR"
         ? (proy !== "VIAL" && proy !== "TITAN")
         : (proy === entidadFiltroPanel);
     });
@@ -1382,7 +1420,7 @@ function renderFormulario(main){
     <div class="chips" style="margin:0 0 10px 0;">
       <div class="chip ${entidadFiltroPanel==='VIAL'?'on':''}" onclick="filtrarEntidadPanel('VIAL')">C. Vial</div>
       <div class="chip ${entidadFiltroPanel==='TITAN'?'on':''}" onclick="filtrarEntidadPanel('TITAN')">C. Titán</div>
-      <div class="chip ${entidadFiltroPanel==='OTROS'?'on':''}" onclick="filtrarEntidadPanel('OTROS')">Otros</div>
+      <div class="chip ${entidadFiltroPanel==='SINASIGNAR'?'on':''}" onclick="filtrarEntidadPanel('SINASIGNAR')">Sin asignar</div>
     </div>` : ''}
 
     ${tipoFormulario === 'recibida' ? `<p style="font-size:11.5px;color:var(--ink-soft);margin:-4px 0 10px 0;">ℹ️ Las cartas recibidas se agregan solo subiendo el PDF (abajo) — no se escriben filas a mano aquí, para que coincidan siempre con el documento real.</p>` : ''}
